@@ -92,8 +92,7 @@ Aan het einde van de zoektocht krijgt elk bord een score. Een bord scoort hoger 
 
 ## Testen
 
-```
-python game.py
-```
+Ook testen gaat via `main.py`:
 
-Toont een startbord, hoe dat eruitziet na elke zet (met de punten), en of een vol bord zonder zetten als game over gezien wordt.
+- `python main.py terminal`: test enkel de spelregels, zonder website of AI. Je ziet na elke zet het bord en de score, en op het einde "Game over!" als er geen zetten meer zijn.
+- `python main.py`: test alles samen in de browser: singleplayer (met zet ongedaan maken) en tegen de bot op de drie moeilijkheden.
