@@ -58,7 +58,6 @@ h1 { font-size: clamp(34px, 5vw, 56px); font-weight: 800; letter-spacing: -0.02e
 .eyebrow { font-size: 13px; letter-spacing: 0.14em; color: var(--muted); text-transform: uppercase; }
 .label { font-size: 13px; letter-spacing: 0.14em; color: var(--muted); margin-bottom: 12px; text-transform: uppercase; }
 .hint { color: var(--muted); font-size: 15px; margin-top: 12px; line-height: 1.5; }
-.error { color: var(--red); font-size: 15px; margin-top: 14px; }
 
 .btn { padding: 15px 28px; border-radius: 14px; font-weight: 700; font-size: 17px; transition: filter .15s; }
 .btn.primary { background: var(--orange); color: var(--dark); }
@@ -161,42 +160,6 @@ h1 { font-size: clamp(34px, 5vw, 56px); font-weight: 800; letter-spacing: -0.02e
 .move-nr { color: var(--muted); }
 .footer { text-align: right; color: var(--muted); margin-top: 18px; }
 
-/* ------------------------------------------------------ tegen vriend */
-.lobby { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 44px; align-items: start; }
-.panel { background: var(--card); border: 1.5px solid var(--line); border-radius: 24px; padding: 36px 40px; }
-.panel.orange { border: 2px solid var(--orange); }
-.panel.blue { border: 2px solid var(--blue); }
-.panel h2 { font-size: 28px; font-weight: 700; margin-bottom: 28px; }
-.panel .label { margin-top: 26px; }
-.panel h2 + .label { margin-top: 0; }
-.code-row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
-.code {
-  background: var(--card-dark); border: 1px solid var(--line); border-radius: 14px; padding: 12px 28px;
-  font-size: 48px; font-weight: 800; color: #fbbf24; letter-spacing: .18em;
-}
-.field {
-  display: block; width: 100%; text-align: left; background: var(--card-dark); border: 1px solid var(--line);
-  border-radius: 12px; padding: 16px 20px; color: var(--soft); font-size: 17px; word-break: break-all;
-}
-.field:hover { border-color: var(--line2); }
-.slots { display: flex; flex-direction: column; gap: 12px; margin-top: 26px; }
-.slot {
-  display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--card-dark);
-  border-radius: 12px; padding: 16px 22px; font-size: 18px; font-weight: 700;
-}
-.slot .name { display: flex; align-items: center; gap: 14px; }
-.slot .state { font-size: 16px; font-weight: 500; color: var(--green); }
-.slot.waiting { background: transparent; border: 1.5px dashed var(--line2); color: var(--muted); font-weight: 500; }
-.slot.waiting .state { color: var(--muted); }
-#join-input {
-  width: 100%; background: var(--card-dark); border: 1px solid var(--line); border-radius: 12px;
-  padding: 18px 22px; font: inherit; font-size: 24px; font-weight: 700; letter-spacing: .2em;
-  color: var(--text); outline: none; text-transform: uppercase;
-}
-#join-input::placeholder { color: #5b606c; text-transform: none; }
-#join-input:focus { border-color: var(--orange); }
-.panel .btn.wide { margin-top: 20px; }
-
 /* --------------------------------------------------- einde van de ronde */
 .end {
   max-width: 780px; margin: 100px auto 0; background: var(--card); border: 2px solid var(--orange);
@@ -233,9 +196,6 @@ h1 { font-size: clamp(34px, 5vw, 56px); font-weight: 800; letter-spacing: -0.02e
   .vs { display: none; }
   .goal { width: 280px; }
 }
-@media (max-width: 900px) {
-  .lobby { grid-template-columns: 1fr; }
-}
 @media (max-width: 700px) {
   #app { padding: 20px 16px 40px; }
   .page { padding: 32px 0 0; }
@@ -243,8 +203,6 @@ h1 { font-size: clamp(34px, 5vw, 56px); font-weight: 800; letter-spacing: -0.02e
   .header-right { width: 100%; }
   .segment { overflow-x: auto; }
   .seg { padding: 10px 14px; font-size: 15px; }
-  .panel { padding: 24px 20px; }
-  .code { font-size: 38px; }
   .end { padding: 36px 20px; margin-top: 40px; }
   .result-cards { grid-template-columns: 1fr; }
   .footer { text-align: center; }

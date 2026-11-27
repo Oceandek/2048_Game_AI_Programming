@@ -1,4 +1,4 @@
-"""screen_versus.py - scherm 3: tegen de bot (en het spel tegen een vriend): twee borden."""
+"""screen_versus.py - scherm 3: tegen de bot: twee borden."""
 
 from ui_base import *  # noqa: F401,F403  (kleuren, fmt, W, H, ...)
 

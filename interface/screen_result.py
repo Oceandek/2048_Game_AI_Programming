@@ -1,4 +1,4 @@
-"""screen_result.py - scherm 5: einde van de ronde."""
+"""screen_result.py - scherm 4: einde van de ronde."""
 
 from ui_base import *  # noqa: F401,F403  (kleuren, fmt, W, H, ...)
 

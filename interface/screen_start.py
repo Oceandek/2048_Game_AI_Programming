@@ -15,8 +15,6 @@ class StartScreen:
              "Speel alleen en probeer de 2048-tegel te halen. Je score wordt bijgehouden."),
             ("bot", "TEGEN DE COMPUTER", "Tegen de bot",
              "Jij links, de bot rechts. Om de beurt een zet. Wie als eerste de doelscore haalt, wint."),
-            ("friend", "MET EEN ANDER", "Tegen een vriend",
-             "Maak een kamer en deel de code. Jullie spelen om de beurt op je eigen toestel."),
         )
         x = 130
         for key, tag, title, desc in cards:
@@ -34,7 +32,6 @@ class StartScreen:
             self._text(130, 452, "MOEILIJKHEID VAN DE BOT", 12, MUTED, bold=False)
             self._segment(130, 477, DIFF_LABELS, self.sel_diff, self._pick_diff, "#f4f5f7", BG, h=54)
             self._text(130, 546, DIFF_HELP[self.sel_diff], 14, MUTED, bold=False)
-        if self.sel_mode in ("bot", "friend"):
             self._text(427, 452, "DOELSCORE", 12, MUTED, bold=False)
             items = [(t, fmt(t)) for t in TARGETS]
             self._segment(427, 477, items, self.sel_target, self._pick_target, "#f4f5f7", BG, h=54)

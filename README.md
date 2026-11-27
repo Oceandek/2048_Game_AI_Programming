@@ -27,7 +27,6 @@ De website draait op `http://localhost:8000`. Stoppen doe je met `Ctrl+C` in de 
 
 - **Singleplayer**: je speelt alleen en probeert de 2048-tegel te halen. Je kan een zet ongedaan maken.
 - **Tegen de bot**: jij speelt links, de bot rechts. Jullie doen om de beurt een zet en krijgen dezelfde tegels. Wie als eerste de doelscore haalt (1 000, 2 500 of 5 000), wint. Zit iemand vast, dan wint de hoogste score.
-- **Tegen een vriend**: je maakt een kamer en deelt de code of de link. Je vriend opent die op een ander toestel in hetzelfde wifi-netwerk (bv. `http://192.168.0.24:8000/kamer/4F7K`). Vraagt Windows om toegang via de firewall, kies dan *privénetwerk*.
 
 ## Besturing
 
@@ -61,12 +60,11 @@ Main is de lijm tussen de spelregels, de AI en de interface. `main.py` start all
 - voert de zet van de speler uit, telt de punten op bij de score en zet een nieuwe tegel op het bord,
 - houdt de vorige zetten bij, zodat je in singleplayer een zet ongedaan kan maken,
 - laat in de modus "tegen de bot" daarna de AI zijn zet kiezen, met een korte pauze zodat je kan volgen wat hij doet,
-- controleert na elke zet of iemand de doelscore haalt of vastloopt,
-- beheert bij "tegen een vriend" de kamers: een code maken, meedoen, en om de beurt een zet doen.
+- controleert na elke zet of iemand de doelscore haalt of vastloopt.
 
 ## De interface
 
-De interface toont het spel en vangt de invoer van de speler op. `Web/app.js` tekent het juiste scherm (start, singleplayer, tegen de bot, kamer, einde van de ronde) en stuurt elke zet naar de server. De interface beslist zelf niets over het spel.
+De interface toont het spel en vangt de invoer van de speler op. `Web/app.js` tekent het juiste scherm (start, singleplayer, tegen de bot, einde van de ronde) en stuurt elke zet naar de server. De interface beslist zelf niets over het spel.
 
 Het bord wordt opnieuw getekend na elke zet. Elke tegelwaarde heeft een eigen kleur: hoe hoger de waarde, hoe feller de kleur.
 

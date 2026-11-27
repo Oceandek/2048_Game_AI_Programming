@@ -37,7 +37,7 @@ TILE_COLORS = {          # waarde: (achtergrond, tekst)
 }
 TILE_DEFAULT = ("#7c2d12", "#ffffff")
 
-MODE_LABELS = (("single", "Singleplayer"), ("bot", "Tegen bot"), ("friend", "Tegen vriend"))
+MODE_LABELS = (("single", "Singleplayer"), ("bot", "Tegen bot"))
 DIFF_LABELS = (("easy", "Easy"), ("middel", "Middel"), ("hard", "Hard"))
 DIFF_HELP = {
     "easy": "Easy: de bot kijkt één zet vooruit en maakt soms een foutje.",
@@ -45,7 +45,6 @@ DIFF_HELP = {
     "hard": "Hard: de bot kijkt drie zetten vooruit.",
 }
 TARGETS = (1000, 2500, 5000)
-PLACEHOLDER = "bijv. 4F7K"
 
 
 def fmt(n):
@@ -78,14 +77,6 @@ class UIBase:
         self.canvas.bind("<Button-1>", self._click)
         self.canvas.bind("<Motion>", self._hover)
         root.bind("<Key>", self._key)
-
-        # invoerveld voor de kamercode (blijft bestaan tussen hertekeningen)
-        self.entry = tk.Entry(root, font=(self.family, -20, "bold"), bg=CARD_DARK, fg=MUTED,
-                              insertbackground=TEXT, relief="flat", highlightthickness=1,
-                              highlightbackground=LINE, highlightcolor=ORANGE, bd=8)
-        self.entry.insert(0, PLACEHOLDER)
-        self.entry.bind("<FocusIn>", self._entry_focus_in)
-        self.entry.bind("<FocusOut>", self._entry_focus_out)
 
     # ======================================================== hulpfuncties
 
@@ -195,30 +186,8 @@ class UIBase:
     # ======================================================= toetsen / invoer
 
     def _key(self, e):
-        if self.root.focus_get() is self.entry:
-            if e.keysym in ("Return", "KP_Enter"):
-                self.h.on_join_room(self.get_join_text())
-            return
         direction = {"Left": "left", "Right": "right", "Up": "up", "Down": "down"}.get(e.keysym)
         if direction is None and e.char:
             direction = {"a": "left", "d": "right", "w": "up", "s": "down"}.get(e.char.lower())
         if direction:
             self.h.on_key(direction)
-
-    def _entry_focus_in(self, _):
-        if str(self.entry.cget("fg")) == MUTED:
-            self.entry.delete(0, "end")
-            self.entry.config(fg=TEXT)
-
-    def _entry_focus_out(self, _):
-        if not self.entry.get().strip():
-            self.entry.delete(0, "end")
-            self.entry.insert(0, PLACEHOLDER)
-            self.entry.config(fg=MUTED)
-
-    def get_join_text(self):
-        return "" if str(self.entry.cget("fg")) == MUTED else self.entry.get().strip()
-
-    def copy_to_clipboard(self, text):
-        self.root.clipboard_clear()
-        self.root.clipboard_append(text)

@@ -2,12 +2,12 @@
 /* app.js - de interface van 2048 Arena in de browser.
  *
  * De spelregels en de AI draaien in Python (app.py). Deze code:
- *   1. tekent het juiste scherm (start, singleplayer, versus, kamer, einde),
+ *   1. tekent het juiste scherm (start, singleplayer, tegen de bot, einde),
  *   2. stuurt elke zet naar de server met fetch("/api/...") en tekent het antwoord.
  */
 
 const TARGETS = [1000, 2500, 5000];
-const MODES = [["single", "Singleplayer"], ["bot", "Tegen bot"], ["friend", "Tegen vriend"]];
+const MODES = [["single", "Singleplayer"], ["bot", "Tegen bot"]];
 const DIFFS = [["easy", "Easy"], ["middel", "Middel"], ["hard", "Hard"]];
 const DIFF_HELP = {
   easy: "Easy: de bot kiest de zet die nu de meeste punten geeft en maakt vaak een foutje.",
@@ -22,15 +22,12 @@ const KEYS = {
 
 // alles wat de interface moet onthouden
 const S = {
-  screen: "start",  // start | single | versus | lobby | end
+  screen: "start",  // start | single | versus | end
   mode: "bot", diff: "middel", target: 5000,
   game: null, gameId: null,
-  room: null,       // {code, token, role, address}
-  roomState: null, shownRound: 0,
-  lobbyError: "", joinText: "",
 };
 let gen = 0;          // verhoogt bij elk nieuw spel, zodat oude timers niets meer doen
-let busy = false, botTimer = null, endTimer = null, pollTimer = null, polling = false;
+let busy = false, botTimer = null, endTimer = null;
 let prevBoards = {};  // vorige borden, om nieuwe tegels te laten "poppen"
 
 const app = document.getElementById("app");
@@ -61,20 +58,6 @@ function toast(msg, bad = false) {
 
 function loadBest() { try { return +localStorage.getItem("best2048") || 0; } catch { return 0; } }
 function saveBest(n) { try { localStorage.setItem("best2048", n); } catch { /* geen opslag */ } }
-
-async function copyText(text) {
-  try {
-    await navigator.clipboard.writeText(text);
-  } catch {  // via een gewoon IP-adres (geen https) bestaat navigator.clipboard niet
-    const ta = document.createElement("textarea");
-    ta.value = text;
-    document.body.appendChild(ta);
-    ta.select();
-    document.execCommand("copy");
-    ta.remove();
-  }
-  toast("Gekopieerd!");
-}
 
 // ======================================================= bouwstenen (HTML)
 function segment(items, selected, action, style = "light") {
@@ -116,7 +99,6 @@ function renderStart() {
   const cards = [
     ["single", "Alleen", "Singleplayer", "Speel alleen en probeer de 2048-tegel te halen. Je score wordt bijgehouden."],
     ["bot", "Tegen de computer", "Tegen de bot", "Jij links, de bot rechts. Om de beurt een zet. Wie als eerste de doelscore haalt, wint."],
-    ["friend", "Met een ander", "Tegen een vriend", "Maak een kamer en deel de code. Jullie spelen om de beurt op je eigen toestel."],
   ];
   let html = header("Schuif tegels, combineer, haal als eerste 2048") +
     `<main class="page"><h1>Hoe wil je spelen?</h1>
@@ -131,8 +113,6 @@ function renderStart() {
   if (S.mode === "bot") {
     html += `<div><div class="label">Moeilijkheid van de bot</div>${segment(DIFFS, S.diff, "pick-diff")}
              <p class="hint">${DIFF_HELP[S.diff]}</p></div>`;
-  }
-  if (S.mode !== "single") {
     html += `<div><div class="label">Doelscore</div>${segment(TARGETS.map(t => [t, fmt(t)]), S.target, "pick-target")}
              <p class="hint">Wie dit als eerste haalt, wint.</p></div>`;
   }
@@ -157,9 +137,6 @@ function renderSingle() {
 
 function renderVersus() {
   const g = S.game;
-  const isBot = g.mode === "bot";
-  const oppName = isBot ? "Bot" : "Vriend";
-  const oppTag = isBot ? diffLabel(g.diff).toUpperCase() : (S.room && S.room.role === "host" ? "SPELER 2" : "HOST");
 
   const column = (name, tag, p, color, key) => `
     <section class="player">
@@ -177,84 +154,26 @@ function renderVersus() {
   let pill;
   if (g.winner) pill = `<div class="pill done"><span class="dot"></span>Ronde voorbij</div>`;
   else if (g.turn === "you") pill = `<div class="pill"><span class="dot"></span>Jouw beurt</div>`;
-  else pill = `<div class="pill blue"><span class="dot"></span>Beurt van ${oppName.toLowerCase()}</div>`;
+  else pill = `<div class="pill blue"><span class="dot"></span>Beurt van de bot</div>`;
 
   let footer;
   if (g.winner) footer = "";
-  else if (isBot) footer = g.turn === "opp" ? "De bot denkt na..." : "De bot wacht op zijn beurt.";
-  else footer = g.turn === "opp" ? "Wacht op de zet van je vriend..." : "Jouw beurt: speel met de pijltjes of W A S D.";
+  else footer = g.turn === "opp" ? "De bot denkt na..." : "De bot wacht op zijn beurt.";
 
-  return header("Schuif tegels, combineer, haal als eerste de doelscore", true, isBot) +
+  return header("Schuif tegels, combineer, haal als eerste de doelscore", true, true) +
     `<main class="versus">
       ${column("Jij", "W A S D", g.you, "orange", "you")}
       <div class="mid">
         <div class="vs">VS</div>
         ${pill}
         <div class="goal"><div class="k">EERSTE NAAR</div><div class="num">${fmt(g.target)}</div>
-          ${bar("Jij", g.you.score, "")}${bar(oppName, g.opp.score, "blue")}</div>
+          ${bar("Jij", g.you.score, "")}${bar("Bot", g.opp.score, "blue")}</div>
         <div class="move-nr">Zet ${g.moves}</div>
         <button class="btn light" data-action="new-game">Nieuw spel</button>
       </div>
-      ${column(oppName, oppTag, g.opp, "blue", "opp")}
+      ${column("Bot", diffLabel(g.diff).toUpperCase(), g.opp, "blue", "opp")}
     </main>
     <p class="footer">${footer}</p>`;
-}
-
-function renderLobby() {
-  let html = header("Schuif tegels, combineer, haal als eerste de doelscore", true) +
-    `<main class="page"><h1>Speel tegen een vriend</h1>
-     <p class="lead">Jullie spelen om de beurt, elk op een eigen toestel in hetzelfde netwerk.</p>`;
-  const room = S.room, rs = S.roomState;
-  const error = S.lobbyError ? `<p class="error">${esc(S.lobbyError)}</p>` : "";
-
-  const joinPanel = `
-    <div class="panel">
-      <h2>Doe mee aan een kamer</h2>
-      <div class="label">Kamercode van je vriend</div>
-      <input id="join-input" maxlength="80" autocomplete="off" spellcheck="false" placeholder="bijv. 4F7K" value="${esc(S.joinText)}">
-      <button class="btn blue wide" data-action="join">Verbinden</button>
-      <p class="hint">Zelfde wifi nodig. Je vriend opent het adres van jouw computer, zoals in de link hiernaast. Je mag ook de hele link plakken.</p>
-      ${room && room.role === "guest" ? "" : error}
-    </div>`;
-
-  if (!room) {  // er is (nog) geen kamer, bv. na een fout
-    return html + `<div class="lobby"><div class="panel orange"><h2>Maak een kamer</h2>
-      <button class="btn primary wide" data-action="create-room">Nieuwe kamer maken</button></div>${joinPanel}</div></main>`;
-  }
-
-  if (room.role === "guest") {
-    return html + `<div class="lobby"><div class="panel blue">
-      <h2>Verbonden met kamer ${esc(room.code)}</h2>
-      <p class="lead">De host kiest de doelscore${rs ? ` (nu ${fmt(rs.target)})` : ""} en start het spel.</p>
-      ${error}
-      <button class="btn ghost" style="margin-top:28px" data-action="cancel-join">Annuleren</button>
-    </div></div></main>`;
-  }
-
-  const connected = rs && rs.connected;
-  const target = rs ? rs.target : S.target;
-  html += `<div class="lobby">
-    <div class="panel orange">
-      <h2>Maak een kamer</h2>
-      <div class="label">Kamercode</div>
-      <div class="code-row"><div class="code">${esc(room.code)}</div>
-        <button class="btn ghost" data-action="copy" data-value="${esc(room.code)}">Kopieer code</button></div>
-      <div class="label">Of deel de link</div>
-      <button class="field" data-action="copy" data-value="${esc(room.address)}" title="Klik om te kopiëren">${esc(room.address)}</button>
-      <div class="slots">
-        <div class="slot"><span class="name"><span class="dot"></span>Speler 1 (jij)</span><span class="state">Klaar</span></div>
-        <div class="slot ${connected ? "" : "waiting"}"><span class="name"><span class="dot blue"></span>${connected ? "Speler 2 (vriend)" : "Speler 2"}</span>
-          <span class="state">${connected ? "Klaar" : "Wacht op vriend..."}</span></div>
-      </div>
-      <div class="label">Doelscore</div>
-      ${segment(TARGETS.map(t => [t, fmt(t)]), target, "set-room-target")}
-      ${connected
-        ? `<button class="btn primary wide" data-action="room-start">Start spel</button>`
-        : `<button class="btn wide" disabled>Start zodra je vriend erbij is</button>`}
-    </div>
-    ${joinPanel}
-  </div></main>`;
-  return html;
 }
 
 function renderEnd() {
@@ -273,9 +192,7 @@ function renderEnd() {
       <div class="end-buttons"><button class="btn primary" data-action="new-game">Nieuw spel</button>${menu}</div></main>`;
   }
 
-  const isBot = g.mode === "bot";
-  const oppName = isBot ? `Bot (${diffLabel(g.diff)})` : "Vriend";
-  const other = isBot ? "de bot" : "je vriend";
+  const oppName = `Bot (${diffLabel(g.diff)})`;
   let cls = "", title, sub;
   if (g.winner === "you") {
     title = "Je hebt gewonnen!";
@@ -283,9 +200,9 @@ function renderEnd() {
                                 : `Er waren geen zetten meer en jij had de hoogste score.`;
   } else if (g.winner === "opp") {
     cls = "lost";
-    title = isBot ? "De bot heeft gewonnen" : "Je vriend heeft gewonnen";
-    sub = g.reason === "target" ? `${other[0].toUpperCase() + other.slice(1)} haalde als eerste de doelscore van ${fmt(g.target)}.`
-                                : `Er waren geen zetten meer en ${other} had de hoogste score.`;
+    title = "De bot heeft gewonnen";
+    sub = g.reason === "target" ? `De bot haalde als eerste de doelscore van ${fmt(g.target)}.`
+                                : `Er waren geen zetten meer en de bot had de hoogste score.`;
   } else {
     cls = "draw";
     title = "Gelijkspel!";
@@ -305,13 +222,8 @@ function renderEnd() {
 }
 
 function render() {
-  const focusId = document.activeElement && document.activeElement.id;
-  const screens = { start: renderStart, single: renderSingle, versus: renderVersus, lobby: renderLobby, end: renderEnd };
+  const screens = { start: renderStart, single: renderSingle, versus: renderVersus, end: renderEnd };
   app.innerHTML = screens[S.screen]();
-  if (focusId) {  // focus (bv. in het invoerveld) behouden na het hertekenen
-    const el = document.getElementById(focusId);
-    if (el) { el.focus(); if (el.setSelectionRange) el.setSelectionRange(el.value.length, el.value.length); }
-  }
 }
 
 // ====================================================== spelverloop
@@ -370,11 +282,9 @@ const startSingle = () => startGame({ mode: "single" }, "single");
 const startBot = () => startGame({ mode: "bot", diff: S.diff, target: S.target }, "versus");
 
 function startMode(mode) {
-  if (mode !== "friend") leaveRoom();
   S.mode = mode;
   if (mode === "single") startSingle();
-  else if (mode === "bot") startBot();
-  else openLobby();
+  else startBot();
 }
 
 async function doMove(dir) {
@@ -384,15 +294,14 @@ async function doMove(dir) {
   if (S.screen === "single" && !g.over) {
     action = "move"; data = { id: S.gameId, dir };
   } else if (S.screen === "versus" && !g.winner && g.turn === "you") {
-    if (g.mode === "bot") { action = "move"; data = { id: S.gameId, dir }; }
-    else { action = "room/move"; data = { code: S.room.code, token: S.room.token, dir }; }
+    action = "move"; data = { id: S.gameId, dir };
   } else return;
 
   busy = true;
   const my = gen;
   try {
     const st = await api(action, data);
-    if (my === gen) setGame(g.mode === "friend" ? { ...st, mode: "friend" } : st);
+    if (my === gen) setGame(st);
   } catch (e) { toast(e.message, true); }
   finally { if (my === gen) busy = false; }
 }
@@ -401,115 +310,17 @@ async function undo() {
   try { setGame(await api("undo", { id: S.gameId })); } catch (e) { toast(e.message, true); }
 }
 
-// ================================================== tegen een vriend
-function openLobby() {
-  stopAll();
-  S.mode = "friend";
-  S.screen = "lobby";
-  S.lobbyError = "";
-  if (S.room) { render(); startPolling(); }
-  else createRoom();
-}
-
-async function createRoom() {
-  try {
-    const r = await api("room/create", { target: S.target });
-    S.room = { code: r.code, token: r.token, role: "host", address: r.address };
-    S.roomState = null;
-    S.shownRound = 0;
-    S.lobbyError = "";
-    startPolling();
-  } catch (e) { S.lobbyError = e.message; }
-  render();
-}
-
-async function joinRoom(text) {
-  const code = text.trim().replace(/\/+$/, "").split("/").pop().toUpperCase();
-  S.mode = "friend";
-  S.screen = "lobby";
-  if (!code) { S.lobbyError = "Vul eerst de kamercode van je vriend in."; render(); return; }
-  if (S.room && S.room.code === code) { S.lobbyError = "Dat is je eigen kamer. Geef deze code aan je vriend."; render(); return; }
-  try {
-    const r = await api("room/join", { code });
-    leaveRoom();
-    S.room = { code: r.code, token: r.token, role: "guest" };
-    S.roomState = null;
-    S.shownRound = 0;
-    S.joinText = "";
-    S.lobbyError = "";
-    startPolling();
-  } catch (e) { S.lobbyError = e.message; }
-  render();
-}
-
-function leaveRoom() {
-  if (!S.room) return;
-  api("room/leave", { code: S.room.code, token: S.room.token }).catch(() => {});
-  S.room = null;
-  S.roomState = null;
-  stopPolling();
-}
-
-async function roomCall(action, extra = {}) {
-  if (!S.room) return;
-  try {
-    await api(action, { code: S.room.code, token: S.room.token, ...extra });
-    pollRoom();
-  } catch (e) { toast(e.message, true); }
-}
-
-function startPolling() { if (!pollTimer) pollTimer = setInterval(pollRoom, 500); }
-function stopPolling() { clearInterval(pollTimer); pollTimer = null; }
-
-// elke halve seconde vragen we de server hoe de kamer ervoor staat
-async function pollRoom() {
-  const room = S.room;
-  if (!room || polling) return;
-  polling = true;
-  try {
-    const st = await api("room/state", { code: room.code, token: room.token });
-    if (S.room !== room) return;
-    if (JSON.stringify(st) === JSON.stringify(S.roomState)) return;  // niets veranderd
-    S.roomState = st;
-    if (st.match) {
-      if (st.round !== S.shownRound) {  // nieuwe ronde gestart
-        stopAll();
-        S.shownRound = st.round;
-        S.screen = "versus";
-      }
-      if (S.screen === "versus" || S.screen === "end") setGame({ ...st.match, mode: "friend" });
-    } else if (S.screen === "lobby") {
-      render();
-    }
-  } catch (e) {
-    if (S.room === room) {  // kamer gesloten of server weg
-      S.room = null;
-      S.roomState = null;
-      stopPolling();
-      stopAll();
-      S.lobbyError = "De kamer is gesloten of de verbinding is verbroken.";
-      if (S.screen !== "start") { S.screen = "lobby"; render(); }
-    }
-  } finally { polling = false; }
-}
-
 // ============================================================ invoer
 const actions = {
-  "menu": () => { leaveRoom(); stopAll(); S.screen = "start"; render(); },
+  "menu": () => { stopAll(); S.screen = "start"; render(); },
   "pick-mode": v => { S.mode = v; render(); },
   "pick-diff": v => { S.diff = v; render(); },
   "pick-target": v => { S.target = +v; render(); },
   "start": () => startMode(S.mode),
   "switch-mode": v => { if (v !== S.mode) startMode(v); },
   "set-diff": v => { S.diff = v; startBot(); },
-  "new-game": () => (S.mode === "friend" ? roomCall("room/start") : startMode(S.mode)),
+  "new-game": () => startMode(S.mode),
   "undo": undo,
-  "copy": v => copyText(v),
-  "join": () => joinRoom(S.joinText),
-  "cancel-join": () => { leaveRoom(); createRoom(); },
-  "create-room": createRoom,
-  "set-room-target": v => { S.target = +v; roomCall("room/target", { target: +v }); },
-  "room-start": () => roomCall("room/start"),
 };
 
 document.addEventListener("click", e => {
@@ -517,15 +328,7 @@ document.addEventListener("click", e => {
   if (el && !el.disabled) actions[el.dataset.action](el.dataset.value);
 });
 
-document.addEventListener("input", e => {
-  if (e.target.id === "join-input") S.joinText = e.target.value;
-});
-
 document.addEventListener("keydown", e => {
-  if (e.target.id === "join-input") {
-    if (e.key === "Enter") joinRoom(S.joinText);
-    return;
-  }
   const dir = KEYS[e.code];
   if (dir && (S.screen === "single" || S.screen === "versus")) {
     e.preventDefault();
@@ -549,16 +352,5 @@ document.addEventListener("touchend", e => {
   }
 });
 
-// tab gesloten: kamer netjes verlaten
-window.addEventListener("pagehide", () => {
-  if (S.room) navigator.sendBeacon("/api/room/leave", JSON.stringify({ code: S.room.code, token: S.room.token }));
-});
-
 // ============================================================== start
-const link = location.pathname.match(/^\/kamer\/([A-Za-z0-9]+)/);
-if (link) {  // geopend via de link van een vriend: meteen meedoen
-  history.replaceState(null, "", "/");
-  joinRoom(link[1]);
-} else {
-  render();
-}
+render();
