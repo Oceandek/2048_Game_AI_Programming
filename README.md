@@ -160,7 +160,11 @@ De klasse `Player` is één bord met een score en een geschiedenis. `Match` beva
 
 [LarsYsebaert] *TODO*
 
-[OceanDekeyser] *TODO*
+[OceanDekeyser]
+
+**Besluit**: mijn doel was de spelregels van 2048 correct te programmeren en alle delen aan elkaar te koppelen tot één programma. Dat is gelukt: `game.py` bevat alle regels, en met `python main.py` start de website, waarin je zelf kan spelen of tegen de AI van Brent. Omdat de AI en de interface dezelfde spelregels gebruiken, speelt de bot volgens exact dezelfde regels als de speler.
+
+**Reflectie**: ik heb geleerd hoe belangrijk het is om eerst een duidelijke basis te leggen. Doordat `game.py` al vroeg klaar was, konden Brent en Lars meteen verder op dezelfde functies. Het lastigste was het koppelen van de delen, omdat de code van de anderen in een andere structuur zat en ik die stap voor stap in de repo moest inpassen. Ik heb ook geleerd om in kleine stappen te werken en vaak te testen, zodat een fout snel opvalt. Een volgende keer zou ik op voorhand beter afspreken hoe de bestanden en functies heten, zodat het samenvoegen vlotter gaat.
 
 [BrentVileyn] *TODO*
 
