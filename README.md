@@ -12,6 +12,20 @@ We maken het spel 2048, maar dan speelt een AI het zelf. Voor elke zet kijkt de 
 
 <img src="https://github.com/Brent69420809.png" width="24" align="center"> **[Brent Vileyn](https://github.com/Brent69420809)**: algoritme (de AI die de beste zet kiest)
 
+In elk onderdeel staat bij elk stuk tekst wie het geschreven heeft: `[LarsYsebaert]`, `[OceanDekeyser]` of `[BrentVileyn]`.
+
+| Onderdeel van het rapport | Wie |
+|---|---|
+| 1. Doelstellingen | Ocean |
+| 2. Probleemstelling | Lars |
+| 3. Analyse | Brent |
+| 4. Resultaat: overzicht, spelregels, main, testen | Ocean |
+| 4. Resultaat: interface, meetresultaten | Lars |
+| 4. Resultaat: AI | Brent |
+| 5. Uitbreiding | Lars |
+| 6. Conclusie | Brent, en iedereen een eigen reflectie |
+| 7. Bibliografie | iedereen zijn eigen bronnen |
+
 ## Starten
 
 Je hebt enkel Python 3 nodig, er zijn geen extra pakketten nodig.
@@ -23,36 +37,87 @@ python main.py terminal     # zelf spelen in de terminal met z/q/s/d (x = stoppe
 
 De website draait op `http://localhost:8000`. Stoppen doe je met `Ctrl+C` in de terminal.
 
-## Gamemodes
+**Gamemodes**
 
 - **Singleplayer**: je speelt alleen en probeert de 2048-tegel te halen. Je kan een zet ongedaan maken.
 - **Tegen de bot**: jij speelt links, de bot rechts. Jullie doen om de beurt een zet en krijgen dezelfde tegels. Wie als eerste de doelscore haalt (1 000, 2 500 of 5 000), wint. Zit iemand vast, dan wint de hoogste score.
 
-## Besturing
+**Besturing**: pijltjestoetsen of W, A, S, D. Op een AZERTY-toetsenbord werken Z, Q, S, D vanzelf ook.
 
-Pijltjestoetsen of W, A, S, D. Op een AZERTY-toetsenbord werken Z, Q, S, D vanzelf ook.
+---
 
-## Bestanden
+## 1. Doelstellingen
 
-| Bestand | Wat |
-|---|---|
-| `main.py` | Startpunt: start de website, of het spel in de terminal |
-| `game.py` | Spelregels: bord, schuiven, samenvoegen, score, nieuwe tegel, game over |
-| `app.py` | Webserver: koppelt de website aan de spelregels en de AI |
-| `Algoritme/ai.py` | De AI (Expectimax) met drie moeilijkheden |
-| `Web/` | De website: `index.html`, `style.css` en `app.js` |
-| `interface_layout/` | Het ontwerp van de schermen |
-| `interface/` | Eerste versie van de interface in tkinter (wordt niet gebruikt door `main.py`) |
+[OceanDekeyser]
 
-## Hoe werkt het?
+**Hoofddoelstelling**: een AI maken die zelfstandig 2048 speelt en daarbij zo hoog mogelijk scoort, door vooruit te kijken naar zijn eigen zetten én naar de willekeurige nieuwe tegel.
 
-Het project bestaat uit drie delen:
+**Subdoelstellingen**:
 
-1. **Spelregels (`game.py`)**: het bord is een raster van 4x4. Bij een zet schuiven alle tegels in één richting, en gelijke tegels smelten samen. Elke tegel smelt maar één keer per zet: `[2, 2, 2, 2]` wordt `[4, 4, 0, 0]`. Na een geldige zet verschijnt er op een willekeurig leeg vak een nieuwe tegel: in 90% van de gevallen een 2, anders een 4. Het spel is gedaan als geen enkele zet nog iets verandert.
-2. **AI (`Algoritme/ai.py`)**: kiest de zet voor de bot (zie hieronder).
+1. De spelregels van 2048 correct en los van de rest programmeren, zodat de AI en de interface dezelfde regels gebruiken. *(Ocean)*
+2. Een zoekalgoritme maken dat de beste zet kiest, met verschillende moeilijkheden. *(Brent)*
+3. Een interface waarin je het spel ziet, zelf kan spelen en tegen de AI kan spelen. *(Lars)*
+4. Alles koppelen tot één programma dat je start met `python main.py`. *(Ocean)*
+5. Meten hoe goed de AI speelt, met cijfers en grafieken. *(iedereen)*
+
+## 2. Probleemstelling
+
+[LarsYsebaert] *TODO*
+
+## 3. Analyse
+
+[BrentVileyn] *TODO*
+
+## 4. Resultaat
+
+### Overzicht
+
+[OceanDekeyser]
+
+Het project bestaat uit drie delen die via `main.py` en `app.py` aan elkaar hangen:
+
+```
+ Browser (Web/)                Python-server (app.py)
+ index.html, style.css,  --->  POST /api/start, /api/move,  ---> game.py (spelregels)
+ app.js                  <---  /api/bot, /api/undo (JSON)  ---> Algoritme/ai.py (AI)
+```
+
+1. **Spelregels (`game.py`)**: het bord, schuiven, samenvoegen, score, nieuwe tegel en game over.
+2. **AI (`Algoritme/ai.py`)**: kiest de zet voor de bot.
 3. **Interface (`Web/`)**: toont de schermen in de browser. Hier kies je de modus, de moeilijkheid en de doelscore.
 
-## Main
+### Bestanden, functies en klassen
+
+| Bestand | Wat | Functies en klassen |
+|---|---|---|
+| `main.py` | Startpunt: start de website, of het spel in de terminal | `play()` |
+| `game.py` | Spelregels | `new_board`, `add_tile`, `merge_row`, `move_left`, `reverse`, `transpose`, `move`, `valid_moves`, `game_over`, `print_board` |
+| `app.py` | Webserver: koppelt de website aan de spelregels en de AI | klassen `Player`, `Match`, `Handler`, `Server`; functies `api_start`, `api_move`, `api_bot`, `api_undo`, `main` |
+| `Algoritme/ai.py` | De AI met drie moeilijkheden | klassen `AIPlayer`, `GreedyAI`, `ExpectimaxAI`; functies `evaluate`, `make_ai` |
+| `Web/` | De website | `index.html`, `style.css`, `app.js` |
+| `interface_layout/` | Het ontwerp van de schermen | |
+| `interface/` | Eerste versie van de interface in tkinter (wordt niet gebruikt door `main.py`) | |
+
+### Spelregels (`game.py`)
+
+[OceanDekeyser]
+
+Het bord is een lijst van 4 rijen met elk 4 getallen, waarbij `0` een leeg vak is. Bij een zet schuiven alle tegels in één richting, en gelijke tegels smelten samen. Elke tegel smelt maar één keer per zet: `[2, 2, 2, 2]` wordt `[4, 4, 0, 0]`. De punten van een zet zijn de som van de nieuwe tegels.
+
+Alleen naar links schuiven is echt uitgeschreven (`merge_row` en `move_left`). De andere richtingen draaien het bord eerst om, schuiven naar links en draaien het terug:
+
+| Richting | Hoe |
+|---|---|
+| links | `move_left` |
+| rechts | rijen omkeren (`reverse`), naar links, terug omkeren |
+| boven | rijen en kolommen wisselen (`transpose`), naar links, terug wisselen |
+| onder | `transpose` en `reverse`, naar links, terug |
+
+Zo staat de logica van het samenvoegen maar op één plaats. Na een geldige zet zet `add_tile` op een willekeurig leeg vak een nieuwe tegel: in 90% van de gevallen een 2, anders een 4. `add_tile` krijgt een eigen toevalsgenerator mee, zodat de speler en de bot in "tegen de bot" exact dezelfde tegels krijgen. Het spel is gedaan (`game_over`) als geen enkele zet nog iets verandert.
+
+### Main en server (`main.py`, `app.py`)
+
+[OceanDekeyser]
 
 Main is de lijm tussen de spelregels, de AI en de interface. `main.py` start alles, `app.py` is een kleine webserver (alleen de standaardbibliotheek van Python). De browser stuurt elke actie naar de server (bv. `POST /api/move`) en krijgt het nieuwe bord terug als JSON. De server:
 
@@ -62,37 +127,43 @@ Main is de lijm tussen de spelregels, de AI en de interface. `main.py` start all
 - laat in de modus "tegen de bot" daarna de AI zijn zet kiezen, met een korte pauze zodat je kan volgen wat hij doet,
 - controleert na elke zet of iemand de doelscore haalt of vastloopt.
 
-## De interface
+De klasse `Player` is één bord met een score en een geschiedenis. `Match` bevat twee spelers die om de beurt spelen en beslist wie wint. De AI denkt na buiten de lock van de server, zodat andere verzoeken niet hoeven te wachten.
 
-De interface toont het spel en vangt de invoer van de speler op. `Web/app.js` tekent het juiste scherm (start, singleplayer, tegen de bot, einde van de ronde) en stuurt elke zet naar de server. De interface beslist zelf niets over het spel.
+### De interface (`Web/`)
 
-Het bord wordt opnieuw getekend na elke zet. Elke tegelwaarde heeft een eigen kleur: hoe hoger de waarde, hoe feller de kleur.
+[LarsYsebaert] *TODO: uitleg van de interface, met screenshots van de schermen.*
 
-## De AI
+### De AI (`Algoritme/ai.py`)
 
-De AI gebruikt **Expectimax**. In 2048 speel je niet tegen een tegenstander die je wil laten verliezen, maar tegen het toeval. De AI wisselt daarom af tussen twee stappen:
+[BrentVileyn] *TODO: uitleg van Expectimax, de heuristiek en de drie moeilijkheden.*
 
-- **zelf kiezen**: welke zet is de beste?
-- **toeval**: wat is het verwachte resultaat, gemiddeld over alle plaatsen waar de nieuwe tegel kan verschijnen?
+### Meetresultaten
 
-Aan het einde van de zoektocht krijgt elk bord een score. Een bord scoort hoger als het:
+[LarsYsebaert] *TODO: per niveau een groot aantal spellen laten spelen en tonen hoe vaak de AI 256, 512, 1024 en 2048 haalt (in %), met een grafiek.*
 
-- veel lege vakken heeft,
-- veel tegels heeft die kunnen samensmelten,
-- netjes oploopt naar één hoek (de "hoekstrategie"),
-- weinig grote tegels heeft die verspreid over het bord liggen.
+### Testen
 
-### Moeilijkheden
-
-| Niveau | Hoe de bot denkt |
-|---|---|
-| Easy | Kijkt alleen naar de punten van deze zet en doet vaak (30%) een willekeurige zet. |
-| Middel | Kijkt één zet vooruit, rekening houdend met de nieuwe tegel, en maakt af en toe (5%) een fout. |
-| Hard | Kijkt twee tot drie zetten vooruit en maakt geen fouten. Als het bord voller wordt, zoekt hij dieper. |
-
-## Testen
-
-Ook testen gaat via `main.py`:
+[OceanDekeyser]
 
 - `python main.py terminal`: test enkel de spelregels, zonder website of AI. Je ziet na elke zet het bord en de score, en op het einde "Game over!" als er geen zetten meer zijn.
 - `python main.py`: test alles samen in de browser: singleplayer (met zet ongedaan maken) en tegen de bot op de drie moeilijkheden.
+
+## 5. Uitbreiding
+
+[LarsYsebaert] *TODO*
+
+## 6. Conclusie
+
+[BrentVileyn] *TODO: vergelijk de doelstellingen met het resultaat, met de meetresultaten erbij. Is het gelukt?*
+
+### Persoonlijk besluit en reflectie
+
+[LarsYsebaert] *TODO*
+
+[OceanDekeyser] *TODO*
+
+[BrentVileyn] *TODO*
+
+## 7. Bibliografie
+
+*TODO: iedereen voegt hier zijn eigen bronnen toe, in APA.*
