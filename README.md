@@ -323,7 +323,6 @@ Expectimax bleek een goede keuze voor dit probleem. Het deed het beter dan de an
 
 
 - nneonneo. (2014). *2048-ai* [Broncode]. GitHub. https://github.com/nneonneo/2048-ai
-- Stack Overflow. (2014). *What is the optimal algorithm for the game 2048?* https://stackoverflow.com/questions/22342854
 
 
 
