@@ -62,7 +62,13 @@ De website draait op `http://localhost:8000`. Stoppen doe je met `Ctrl+C` in de 
 
 ## 2. Probleemstelling
 
-[LarsYsebaert] *TODO*
+[LarsYsebaert]
+
+**Probleem.** In 2048 schuif je tegels over een bord van 4 bij 4. Gelijke tegels smelten samen, en het doel is de tegel 2048 te halen. Het moeilijke is dat er na elke zet op een willekeurig leeg vak een nieuwe tegel verschijnt: in 90% van de gevallen een 2, anders een 4. Je weet dus nooit precies hoe het bord er na je zet uitziet. Een AI die alleen kijkt naar de punten die een zet nu oplevert, ziet dat toeval niet. Hij schuift tegels door elkaar, het bord loopt vol en het spel stopt al snel. De vraag van ons project is: hoe laat je een AI goed beslissen als een deel van wat er gebeurt door toeval bepaald wordt?
+
+**Maatschappelijke context.** Beslissen zonder alles te weten komt overal voor: een route plannen als je het verkeer niet kent, een voorraad bestellen als je de vraag niet zeker weet, of een zet kiezen in een spel met dobbelstenen. 2048 is daar een kleine en duidelijke testcase voor. De regels zijn eenvoudig, het toeval is precies gekend, en je kan meten hoe goed een AI speelt aan de hand van de tegels en de score die hij haalt.
+
+**Doelgroep.** Medestudenten en spelers die zelf 2048 willen spelen of het tegen een AI willen opnemen, en iedereen die wil zien hoe een zoekalgoritme met toeval omgaat. Daarom kan je in ons spel ook kiezen hoe sterk de bot is.
 
 ## 3. Analyse
 
@@ -131,7 +137,24 @@ De klasse `Player` is één bord met een score en een geschiedenis. `Match` beva
 
 ### De interface (`Web/`)
 
-[LarsYsebaert] *TODO: uitleg van de interface, met screenshots van de schermen.*
+[LarsYsebaert]
+
+Ik heb eerst alle schermen ontworpen (map `interface_layout/`), en ze daarna scherm per scherm nagebouwd in tkinter (map `interface/`, met een bestand per scherm: `screen_start.py`, `screen_single.py`, `screen_versus.py`, `screen_result.py` en een gemeenschappelijke basis in `ui_base.py`). Die tkinter-versie was onze eerste interface. De website in `Web/`, die `main.py` nu start, volgt hetzelfde ontwerp.
+
+| Startscherm | Tegen de bot |
+|---|---|
+| ![Startscherm](interface_layout/2048_1_Startscherm.png) | ![Tegen de bot](interface_layout/2048_3_Tegen_de_bot.png) |
+
+| Singleplayer | Einde van de ronde |
+|---|---|
+| ![Singleplayer](interface_layout/2048_2_Singleplayer.png) | ![Einde van de ronde](interface_layout/2048_4_Einde_van_de_ronde.png) |
+
+- **Startscherm**: je kiest Singleplayer of Tegen de bot, en bij de bot ook de moeilijkheid en de doelscore. In het ontwerp staat nog "Tegen een vriend"; die modus lieten we vallen (zie Uitbreiding).
+- **Singleplayer**: je bord met je score en je beste score, en een knop om een zet ongedaan te maken.
+- **Tegen de bot**: jouw bord links en dat van de bot rechts. In het midden zie je wie aan de beurt is en hoe ver elk al staat tegenover de doelscore. Oranje ben jij, blauw is de bot.
+- **Einde van de ronde**: wie gewonnen heeft, met de scores van beide spelers.
+
+De interface toont alleen wat er gebeurt. Ze beslist zelf niets over het spel: elke zet gaat naar de spelregels in `game.py`, zodat de speler en de AI precies dezelfde regels volgen.
 
 ### De AI (`Algoritme/ai.py`)
 
@@ -139,7 +162,21 @@ De klasse `Player` is één bord met een score en een geschiedenis. `Match` beva
 
 ### Meetresultaten
 
-[LarsYsebaert] *TODO: per niveau een groot aantal spellen laten spelen en tonen hoe vaak de AI 256, 512, 1024 en 2048 haalt (in %), met een grafiek.*
+[LarsYsebaert]
+
+**Werkwijze.** Elke speler speelde 20 volledige spellen met de spelregels uit `game.py` en de AI uit `Algoritme/ai.py` (via `make_ai`). We telden in hoeveel spellen hij minstens 256, 512, 1024 en 2048 haalde, en wat zijn gemiddelde eindscore was. Om te zien of de AI echt iets bijdraagt, vergeleken we ook met twee basislijnen: een speler die willekeurig schuift en Greedy zonder fouten.
+
+| Speler | 256 | 512 | 1024 | 2048 | Gem. score |
+|---|---|---|---|---|---|
+| Willekeurige zetten (basislijn) | 5% | 0% | 0% | 0% | 1 017 |
+| Greedy zonder fouten (basislijn) | 30% | 0% | 0% | 0% | 1 701 |
+| Makkelijk (Greedy, 30% willekeurige zetten) | 30% | 0% | 0% | 0% | 1 558 |
+| Middelmatig (Expectimax, 1 zet vooruit, 5% fouten) | 95% | 65% | 20% | 5% | 8 036 |
+| Moeilijk (Expectimax, 2 tot 3 zetten vooruit) | 100% | 100% | 100% | 100% | 123 772 |
+
+![Meetresultaten](meetresultaten.png)
+
+**Wat tonen de cijfers?** Willekeurig schuiven en Greedy halen nooit 512. Zodra de AI met Expectimax vooruitkijkt en rekening houdt met de willekeurige tegel, gaat het veel beter: op 1 zet haalt hij 512 in 65% van de spellen, op 2 tot 3 zetten haalt hij in alle 20 spellen 2048. Expectimax leert niet uit voorbeelden, maar het bewijs dat het werkt voor ons probleem is dat de resultaten stijgen met de zoekdiepte en ver boven de basislijnen liggen. Een zet op Moeilijk duurde in onze meting gemiddeld zo'n 30 ms.
 
 ### Testen
 
@@ -150,7 +187,12 @@ De klasse `Player` is één bord met een score en een geschiedenis. `Match` beva
 
 ## 5. Uitbreiding
 
-[LarsYsebaert] *TODO*
+[LarsYsebaert]
+
+- **De heuristiek laten leren.** De gewichten in de heuristiek (lege vakken, samensmelten, netjes oplopen) zijn met de hand gekozen. Een volgende stap is ze automatisch af te stellen door de AI duizenden spellen te laten spelen en telkens de beste gewichten te houden. Dan leert de AI wel echt iets bij.
+- **Multiplayer voor 2 spelers.** We hadden een modus "Tegen een vriend" gemaakt, waarin twee spelers elk op hun eigen toestel tegen elkaar spelen. Dat werkt alleen als beide toestellen op hetzelfde wifi zitten, en het wifi van VIVES blokkeert die verbinding. Omdat het ook geen deel was van de opdracht (het heeft niets met de AI te maken), lieten we het vallen.
+- **Animaties.** De tegels springen nu meteen naar hun nieuwe plaats. Ze zichtbaar laten schuiven en samensmelten maakt het spel aangenamer om te volgen, vooral als je kijkt hoe de bot speelt.
+- **Grotere meting.** We maten 20 spellen per speler. Met meer spellen worden de percentages nauwkeuriger, vooral bij Middelmatig.
 
 ## 6. Conclusie
 
@@ -158,7 +200,11 @@ De klasse `Player` is één bord met een score en een geschiedenis. `Match` beva
 
 ### Persoonlijk besluit en reflectie
 
-[LarsYsebaert] *TODO*
+[LarsYsebaert]
+
+**Besluit**: mijn doel was een interface waarin je het spel ziet, zelf kan spelen en tegen de AI kan spelen. Ik heb alle schermen ontworpen en een eerste versie in tkinter gebouwd, en de website volgt dat ontwerp. Met de metingen toonde ik aan dat de AI van Brent werkt: op Moeilijk haalt hij in elk spel 2048.
+
+**Reflectie**: ik heb geleerd de interface los te houden van de spelregels, zodat ze alleen toont en niets beslist. Daardoor kon ik werken zonder te wachten op de AI. Ik bouwde in kleine stappen, scherm per scherm, met een commit per stap. Een volgende keer test ik vroeger samen met de AI, zodat we sneller zien of alles goed samenwerkt.
 
 [OceanDekeyser]
 
@@ -170,4 +216,9 @@ De klasse `Player` is één bord met een score en een geschiedenis. `Match` beva
 
 ## 7. Bibliografie
 
-*TODO: iedereen voegt hier zijn eigen bronnen toe, in APA.*
+[LarsYsebaert]
+
+- Cirulli, G. (2014). *2048* [Broncode]. GitHub. https://github.com/gabrielecirulli/2048
+- Hurbans, R. (2020). *Grokking artificial intelligence algorithms*. Manning Publications.
+
+*Brent en Ocean: voeg hier jullie eigen bronnen toe. Op de bronnendia staan ook nog aj-r (2014), Python Software Foundation (z.d.) en Xiao (2014).*
