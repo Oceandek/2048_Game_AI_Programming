@@ -149,7 +149,7 @@ Ik heb eerst alle schermen ontworpen (map `interface_layout/`), en ze daarna sch
 |---|---|
 | ![Singleplayer](interface_layout/2048_2_Singleplayer.png) | ![Einde van de ronde](interface_layout/2048_4_Einde_van_de_ronde.png) |
 
-- **Startscherm**: je kiest Singleplayer of Tegen de bot, en bij de bot ook de moeilijkheid en de doelscore. In het ontwerp staat nog "Tegen een vriend"; die modus lieten we vallen (zie Uitbreiding).
+- **Startscherm**: je kiest Singleplayer of Tegen de bot, en bij de bot ook de moeilijkheid en de doelscore. In het ontwerp staat nog "Tegen een vriend"; die modus lieten we vallen.
 - **Singleplayer**: je bord met je score en je beste score, en een knop om een zet ongedaan te maken.
 - **Tegen de bot**: jouw bord links en dat van de bot rechts. In het midden zie je wie aan de beurt is en hoe ver elk al staat tegenover de doelscore. Oranje ben jij, blauw is de bot.
 - **Einde van de ronde**: wie gewonnen heeft, met de scores van beide spelers.
@@ -187,12 +187,7 @@ De interface toont alleen wat er gebeurt. Ze beslist zelf niets over het spel: e
 
 ## 5. Uitbreiding
 
-[LarsYsebaert]
-
-- **De heuristiek laten leren.** De gewichten in de heuristiek (lege vakken, samensmelten, netjes oplopen) zijn met de hand gekozen. Een volgende stap is ze automatisch af te stellen door de AI duizenden spellen te laten spelen en telkens de beste gewichten te houden. Dan leert de AI wel echt iets bij.
-- **Multiplayer voor 2 spelers.** We hadden een modus "Tegen een vriend" gemaakt, waarin twee spelers elk op hun eigen toestel tegen elkaar spelen. Dat werkt alleen als beide toestellen op hetzelfde wifi zitten, en het wifi van VIVES blokkeert die verbinding. Omdat het ook geen deel was van de opdracht (het heeft niets met de AI te maken), lieten we het vallen.
-- **Animaties.** De tegels springen nu meteen naar hun nieuwe plaats. Ze zichtbaar laten schuiven en samensmelten maakt het spel aangenamer om te volgen, vooral als je kijkt hoe de bot speelt.
-- **Grotere meting.** We maten 20 spellen per speler. Met meer spellen worden de percentages nauwkeuriger, vooral bij Middelmatig.
+[LarsYsebaert] *TODO*
 
 ## 6. Conclusie
 
@@ -220,5 +215,3 @@ De interface toont alleen wat er gebeurt. Ze beslist zelf niets over het spel: e
 
 - Cirulli, G. (2014). *2048* [Broncode]. GitHub. https://github.com/gabrielecirulli/2048
 - Hurbans, R. (2020). *Grokking artificial intelligence algorithms*. Manning Publications.
-
-*Brent en Ocean: voeg hier jullie eigen bronnen toe. Op de bronnendia staan ook nog aj-r (2014), Python Software Foundation (z.d.) en Xiao (2014).*

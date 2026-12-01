@@ -1,17 +1,3 @@
-"""meet_en_vul.py - laat de AI per niveau veel spellen spelen en vult dia 15 in.
-
-Gebruik (in de hoofdmap van de repo, naast game.py):
-    python meet_en_vul.py --spellen 100 --pptx 2048_AI_lars.pptx --uit 2048_AI_ingevuld.pptx
-
-Wat het doet:
-  1. speelt per niveau --spellen volledige spellen (met een vaste seed per spel),
-  2. telt hoe vaak 256 / 512 / 1024 / 2048 is gehaald en de gemiddelde score,
-  3. bewaart alles in meetresultaten.json,
-  4. zet tabel + grafiek in dia 15 van de presentatie.
-
-Het script is gekoppeld aan jullie eigen game.py en Algoritme/ai.py (make_ai), dus het meet
-de AI zoals de website hem gebruikt.
-"""
 import argparse
 import json
 import random
@@ -19,7 +5,6 @@ import time
 from multiprocessing import Pool
 
 # ======================= gekoppeld aan de code van het team =======================
-# Dit script staat in de hoofdmap van de repo en gebruikt jullie eigen game.py en Algoritme/ai.py.
 NIVEAUS = ["Makkelijk", "Middelmatig", "Moeilijk"]       # namen zoals in de tabel
 
 import game as _game
