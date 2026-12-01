@@ -76,82 +76,44 @@ De website draait op `http://localhost:8000`. Stoppen doe je met `Ctrl+C` in de 
 
 ### Welk algoritme?
 
-Ik heb gekozen voor **Expectimax**. Dat is een zoekalgoritme dat een boom opbouwt van wat er na een zet allemaal kan gebeuren. In die boom wisselen twee soorten knopen elkaar af:
+Voor de AI heb ik Expectimax gebruikt. Dat is een zoekalgoritme dat vooruitkijkt naar wat er na een zet allemaal kan gebeuren. Het verschil met een gewoon zoekalgoritme is dat het rekening houdt met toeval. In de zoekboom wisselen twee soorten stappen elkaar af. In een MAX-knoop kiest de AI zelf, dus neemt hij de zet met de hoogste waarde. In een KANS-knoop beslist het spel waar de nieuwe tegel komt. Daar kan de AI niets aan doen, dus neemt hij het gemiddelde over alle mogelijkheden, rekening houdend met de kans op een 2 (90%) of een 4 (10%).
 
-- **MAX-knopen**: hier kiest de AI zelf een zet (links, rechts, omhoog of omlaag) en neemt hij de zet met de hoogste waarde.
-- **KANS-knopen**: hier legt het spel een nieuwe tegel op een willekeurig leeg vak, een 2 (90%) of een 4 (10%). De AI kan dat niet kiezen, dus hij neemt het **gewogen gemiddelde** over alle mogelijke plaatsen en tegels.
+![Zoekboom van Expectimax](Algoritme/resultaten/expectimax_boom.png)
 
-```mermaid
-flowchart TD
-    B[Huidig bord] -->|links| C1((KANS))
-    B -->|rechts| C2((KANS))
-    B -->|omhoog| C3((KANS))
-    B -->|omlaag| C4((KANS))
-    C1 -->|"2 op vak 1 (90%)"| M1[MAX: beste zet]
-    C1 -->|"4 op vak 1 (10%)"| M2[MAX: beste zet]
-    C1 -->|"... alle lege vakken"| M3[MAX: beste zet]
-    M1 --> H[Heuristiek geeft het bord een waarde]
-```
+Je kan die boom niet tot het einde van het spel doorzoeken, dan duurt één zet uren. Daarom stopt de AI na een paar stappen en schat hij hoe goed het bord op dat moment is. Dat doet een heuristiek, die naar vier dingen kijkt: hoeveel lege vakken er zijn, hoeveel tegels er kunnen samensmelten, of de tegels netjes oplopen naar een hoek, en hoe groot en verspreid de tegels liggen. Elk van die dingen krijgt een gewicht en alles wordt opgeteld. Een bord met veel ruimte en een mooie volgorde krijgt dus een hoge score.
 
-Onderaan de boom kan je niet verder zoeken, anders duurt het te lang. Daar geeft een **heuristiek** het bord een waarde. Die kijkt per rij en per kolom naar vier dingen:
+### Waarom Expectimax?
 
-| Kenmerk | Effect | Waarom |
-|---|---|---|
-| Lege vakken | + | Meer plaats = minder kans dat je vastloopt |
-| Mogelijke samenvoegingen | + | Gelijke buren leveren straks punten op |
-| Niet netjes oplopend (monotonie) | − | Tegels die mooi oplopen naar één hoek zijn makkelijk samen te voegen |
-| Grote tegels | − | Grote tegels die verspreid liggen, raken geblokkeerd |
+Ik ben op Expectimax gekomen door te kijken hoe anderen een AI voor 2048 gemaakt hebben. Het project *2048-ai* van nneonneo (2014) gebruikt het, en het komt ook telkens terug in de bekende Stack Overflow-vraag over het beste algoritme voor 2048 (Stack Overflow, 2014). De gewichten van mijn heuristiek heb ik uit dat project overgenomen.
 
-Elk kenmerk krijgt een gewicht en alles wordt opgeteld. De gewichten heb ik overgenomen uit nneonneo (2014).
+Dat het bij hen werkte, wou natuurlijk nog niet zeggen dat het voor ons ook de beste keuze was. Op papier klopt het wel: 2048 speel je niet tegen een tegenstander maar tegen het toeval, en daar is Expectimax precies voor bedoeld (Russell & Norvig, 2021). Om zeker te zijn heb ik het ook getest tegen andere algoritmes. Ze speelden allemaal dezelfde 10 spellen, met hetzelfde toeval en dezelfde heuristiek. Zo hangt het verschil alleen af van hoe het algoritme zoekt.
 
-### Waarom Expectimax en niet iets anders?
-
-Ik ben op Expectimax gekomen via bestaande 2048-AI's. Het open-source project *2048-ai* van nneonneo (2014) gebruikt Expectimax en haalt er heel hoge scores mee, en ook in de bekende Stack Overflow-vraag over het beste algoritme voor 2048 (Stack Overflow, 2014) komt het telkens terug. Uit dat project heb ik ook de gewichten van de heuristiek gehaald.
-
-Dat het daar werkte, betekende nog niet dat het voor ons de beste keuze was. Daarom ging ik eerst na waarom het past: 2048 is geen spel tegen een tegenstander maar tegen het **toeval**, en Expectimax is net gemaakt voor spellen met toeval, want het rekent met de echte kansen van 90% en 10%. Daarna heb ik het ook getest. De andere algoritmes zitten ook als klasse in `Algoritme/ai.py`, en met `experiments.py` liet ik ze allemaal **dezelfde 10 spellen** spelen (zelfde seeds, dus hetzelfde toeval) tot ze vastzaten, met een maximum van 2000 zetten. Alle algoritmes die vooruitkijken, gebruiken dezelfde heuristiek. Zo komt het verschil echt van het zoekalgoritme.
-
-| Algoritme | Hoe werkt het? | Gemeten (10 spellen) | Mijn besluit |
+| Algoritme | Idee | Gem. score | Haalt 2048 |
 |---|---|---|---|
-| **Willekeurig** | Kiest een willekeurige zet | gem. 964 punten, nooit 512 | De ondergrens: zo slecht is niet nadenken. |
-| **Greedy** | Kiest de zet die nu de meeste punten geeft | gem. 1 886, nooit 512 | Kijkt niet vooruit en zit na ±170 zetten vast. Wel goed als niveau Makkelijk. |
-| **Monte Carlo** | Speelt na elke zet 20 willekeurige spelletjes uit en kiest de zet met het beste gemiddelde | gem. 19 980, 40% haalt 2048 | Werkt, maar willekeurige spelletjes geven veel ruis en het is trager. |
-| **Minimax** (2 diep) | Gaat ervan uit dat de nieuwe tegel altijd op de slechtst mogelijke plek valt | gem. 27 234, 70% haalt 2048 | Sterker dan ik dacht, maar te voorzichtig: in elk spel zat hij vast voor 2000 zetten. |
-| **Expectimax** (1 diep) | Rekent met de echte kansen, 1 tegel vooruit | gem. 29 956, 80% haalt 2048 | Al beter dan Minimax, en heel snel (±1,4 ms per zet). |
-| **Expectimax** (2 tot 3 diep) ✅ | Idem, 2 tegels vooruit en 3 als het bord bijna vol is | **gem. 38 571, 80% haalt 2048, 70% zit na 2000 zetten nog niet vast** | Het beste resultaat. Dit wordt niveau Moeilijk. |
-| **Reinforcement learning / deep learning** | Leert een strategie door miljoenen spelletjes te spelen | niet gebouwd | Vraagt dagen training en veel rekenkracht, en is moeilijk uit te leggen. Het project mocht ook niet louter ML/DL zijn. |
+| Willekeurig | geen strategie | 964 | 0% |
+| Greedy | beste zet voor nu, kijkt niet vooruit | 1 886 | 0% |
+| Monte Carlo | speelt willekeurige spelletjes uit | 19 980 | 40% |
+| Minimax | verwacht altijd de slechtste tegel | 27 234 | 70% |
+| Expectimax, 1 diep | rekent met de echte kansen | 29 956 | 80% |
+| Expectimax, 2 tot 3 diep (gekozen) | hetzelfde, maar dieper | 38 571 | 80% |
 
-![Gemiddelde score per algoritme](resultaten/vergelijking_score.png)
+![Gemiddelde score per algoritme](Algoritme/resultaten/vergelijking_score.png)
 
-![Percentage spellen dat 512, 1024 en 2048 haalt](resultaten/vergelijking_tegels.png)
+![Percentage spellen dat 512, 1024 en 2048 haalt](Algoritme/resultaten/vergelijking_tegels.png)
+
+Greedy kijkt niet vooruit en zit al snel vast. Monte Carlo doet het niet slecht, maar omdat het met willekeurige spelletjes werkt, zit er veel toeval in de resultaten. Minimax viel beter mee dan ik verwachtte, maar het speelt te voorzichtig, omdat het denkt dat er een tegenstander is die de tegel altijd op de slechtste plek legt. Aan reinforcement learning of deep learning ben ik niet begonnen. Dat vraagt veel training en rekenkracht, het is moeilijk uit te leggen hoe het tot een beslissing komt, en het project mocht ook niet enkel ML/DL zijn.
 
 ### Hoe kwam ik tot de conclusie dat het werkt?
 
-1. **Startpunt**: bestaande 2048-AI's zoals die van nneonneo (2014) gebruiken Expectimax met succes.
-2. **Theorie**: Expectimax is bedoeld voor spellen met toeval (Russell & Norvig, 2021). Minimax gaat uit van een tegenstander die er in 2048 niet is.
-3. **Eerlijk meten**: alle algoritmes spelen dezelfde spellen met dezelfde heuristiek.
-4. **Meer dan één cijfer**: ik keek naar de gemiddelde score, het percentage spellen dat 512, 1024 en 2048 haalt, en hoe lang het algoritme overleeft.
-5. **Resultaat**: Expectimax (2 tot 3 diep) heeft de hoogste score: 20 keer meer dan Greedy, 42% meer dan Minimax en 93% meer dan Monte Carlo. Het is ook het enige dat in de meeste spellen na 2000 zetten nog niet vastzit. Hoe dieper het zoekt, hoe beter: van 1 naar 2-3 diep geeft +29%.
+Ik heb het niet op één ding gebaseerd. Bestaande projecten gebruiken het, de theorie zegt dat het past, en mijn eigen metingen bevestigen het. Bij die metingen keek ik niet alleen naar de score, maar ook naar welke tegels gehaald werden en hoe lang het algoritme volhield. Expectimax scoorde het hoogst: ongeveer 20 keer meer dan Greedy en 42% meer dan Minimax. Het hield het ook het langst vol. In 70% van de spellen zat het na 2000 zetten nog altijd niet vast, terwijl de andere algoritmes allemaal vastliepen. Wat me het meest overtuigde: het speelt beter naarmate het verder vooruitkijkt (+29% van 1 naar 2-3 diep). Het vooruitkijken maakt dus echt het verschil.
 
 ### Plus- en minpunten
 
-**Pluspunten**
-
-- Het rekent het toeval van 90% en 10% exact mee.
-- Je hebt geen dataset en geen GPU nodig, de AI werkt meteen.
-- Het is uitlegbaar: bij elke zet kan je zien welke waarde elke richting kreeg (zie het AI-paneel bij Resultaat).
-- De sterkte is makkelijk in te stellen met de zoekdiepte en een foutkans. Zo maak ik de drie moeilijkheden met dezelfde code.
-
-**Minpunten**
-
-- Het werk groeit heel snel met de diepte: op een half vol bord duurt 1 diep ±3 ms, 2 diep ±64 ms en 3 diep ±1 s per zet. Daarom zoek ik maar 3 diep als het bord bijna vol is.
-- Hoe goed het speelt, hangt sterk af van de gewichten in de heuristiek.
-- Python is traag. In C++ of met bitborden zou je veel dieper kunnen zoeken.
+Het grote voordeel van Expectimax is dat het het toeval van 2048 juist meerekent. Je hebt geen dataset of GPU nodig, en je kan bij elke zet nagaan waarom de AI die gekozen heeft. Je kan het ook makkelijk sterker of zwakker maken door minder of meer vooruit te laten kijken. Het nadeel is dat het rekenwerk heel snel groeit met elke stap die je verder kijkt. In Python ben je daardoor beperkt tot een paar stappen. Hoe goed het speelt, hangt ook sterk af van hoe goed de heuristiek is.
 
 ### Tools, hardware en libraries
 
-- **Taal**: Python 3.13, op Windows 11.
-- **Libraries**: de AI gebruikt alleen de standaardbibliotheek (`random`, `time`). De experimenten en de training verdelen de spellen over alle processorkernen met `multiprocessing`. Alleen `grafieken.py` gebruikt **matplotlib** om de grafieken te maken.
-- **Hardware**: een gewone laptop (CPU met 16 kernen). Een zet kiezen gebeurt lokaal op de CPU. Er is geen GPU nodig, ook niet voor het leren van de gewichten (dat duurt minder dan een minuut).
+Alles is geschreven in Python 3.13, op Windows 11. De AI zelf gebruikt alleen de standaardbibliotheek van Python. Voor de experimenten verdeel ik het werk over alle processorkernen met `multiprocessing`, en de grafieken maak ik met matplotlib. Een gewone laptop is genoeg: er is geen GPU nodig, ook niet om de gewichten te leren.
 
 ## 4. Resultaat
 
@@ -239,103 +201,44 @@ De interface toont alleen wat er gebeurt. Ze beslist zelf niets over het spel: e
 
 [BrentVileyn]
 
-**Hoe kiest de bot een zet?** De server roept `choose_move(board)` op. Die zoekt eerst alle geldige zetten, en dan berekent `best_move` voor elke zet de verwachte waarde. Bij Expectimax gaat dat zo:
+Als de bot aan de beurt is, probeert hij elke mogelijke zet uit in de zoekboom en berekent hij hoeveel die gemiddeld oplevert. Hij kiest de zet met de hoogste waarde. Hij onthoudt ook waarom hij die zet koos: welke waarde elke richting kreeg, hoe diep hij zocht en hoe lang dat duurde. Die informatie gebruik ik in het AI-paneel.
 
-1. `_search` doet de zet op een kopie van het bord en vraagt de waarde aan `_chance`.
-2. `_chance` is de KANS-knoop: voor elk leeg vak en voor een 2 en een 4 vraagt hij de waarde aan `_max`, en neemt hij het gewogen gemiddelde.
-3. `_max` is de MAX-knoop: die probeert de 4 zetten en houdt de beste.
-4. Is de diepte op, dan geeft `Heuristic.evaluate` het bord een waarde.
+De drie moeilijkheden komen uit dezelfde code. Het enige verschil is hoe ver de bot vooruitkijkt en hoe vaak hij bewust een fout maakt:
 
-De zet met de hoogste waarde wint. In `last_info` onthoudt de bot ook waarom hij die zet koos: de waarde van elke richting, de diepte, het aantal knopen en de rekentijd. Dat gebruikt het AI-paneel.
+| Niveau | Algoritme | Bewuste fouten |
+|---|---|---|
+| Makkelijk | Greedy, kijkt niet vooruit | 30% |
+| Middelmatig | Expectimax, 1 tegel vooruit | 5% |
+| Moeilijk | Expectimax, 2 tot 3 tegels vooruit | 0% |
 
-**De drie moeilijkheden** maak ik met dezelfde code, door de zoekdiepte en een foutkans aan te passen:
+Python is niet zo snel, dus in het begin was de zoekboom te traag om vlot tegen te spelen. Ik heb dat opgelost door het bord intern in een compactere vorm op te slaan, berekeningen die al gedaan zijn te onthouden, takken die bijna nooit voorkomen over te slaan, en alleen dieper te zoeken als dat binnen een halve seconde lukt.
 
-| Niveau | Algoritme | Bewuste fouten | Tempo |
-|---|---|---|---|
-| Makkelijk | Greedy (kijkt niet vooruit) | 30% | 1 zet per 0,7 s |
-| Middelmatig | Expectimax, 1 tegel vooruit | 5% | 1 zet per 0,4 s |
-| Moeilijk | Expectimax, 2 tegels vooruit, 3 als het bord bijna vol is | 0% | 1 zet per 0,18 s |
+Alle AI-spelers erven van dezelfde basisklasse en gebruiken dezelfde heuristiek. Daardoor kon ik de andere algoritmes eerlijk vergelijken met Expectimax.
 
-De pauze tussen de zetten zit er alleen in zodat je kan volgen wat de bot doet.
+![Klassendiagram van de AI](Algoritme/resultaten/klassendiagram.png)
 
-**Snel genoeg maken.** In pure Python is de zoekboom eerst te traag. Daarom:
-
-- rekent de AI met een eigen, snellere vorm van het bord: een tuple van 16 getallen (`_to_ranks`);
-- onthoudt hij het resultaat van het schuiven van een rij (`_slide`) en de waarde van een rij in een cache;
-- zoekt hij een bord dat via een andere weg opnieuw opduikt, niet opnieuw (transpositietabel);
-- zoekt hij takken met minder dan 0,01% kans niet verder uit;
-- zoekt hij eerst 2 diep, en alleen 3 diep als dat binnen 0,5 s lukt.
-
-**Klassen en functies in `Algoritme/ai.py`**
-
-```mermaid
-classDiagram
-    class Heuristic {
-        weights
-        evaluate(board)
-        explain(board)
-    }
-    class AIPlayer {
-        mistake_rate
-        last_info
-        choose_move(board)
-        best_move(board, moves)
-    }
-    class ExpectimaxAI {
-        depth, adaptive
-        _search()
-        _chance() KANS-knoop
-        _max() MAX-knoop
-    }
-    AIPlayer <|-- GreedyAI
-    AIPlayer <|-- ExpectimaxAI
-    AIPlayer <|-- RandomAI
-    AIPlayer <|-- MonteCarloAI
-    ExpectimaxAI <|-- MinimaxAI
-    AIPlayer --> Heuristic : beoordeelt borden met
-```
-
-| Klasse of functie | Wat doet het? |
+| Onderdeel | Wat het doet |
 |---|---|
-| `Heuristic` | Geeft een bord een waarde: een gewogen som van de 4 kenmerken. `explain()` geeft elk kenmerk met zijn gewicht en bijdrage terug. |
-| `AIPlayer` | Basisklasse. `choose_move(board)` geeft een richting terug en bewaart in `last_info` waarom. |
-| `ExpectimaxAI` | Mijn algoritme, voor Middelmatig en Moeilijk. |
-| `GreedyAI` | Niveau Makkelijk. |
-| `RandomAI`, `MonteCarloAI`, `MinimaxAI` | De alternatieven die ik getest heb (zie Analyse). |
-| `make_ai(niveau)` | Maakt de bot voor Makkelijk, Middelmatig of Moeilijk. |
-| `experiments.py` | Laat alle algoritmes dezelfde spellen spelen en berekent de percentages. |
-| `train.py` | Laat de AI de gewichten van de heuristiek leren (zie hieronder). |
-| `grafieken.py` | Maakt de grafieken in `resultaten/`. |
+| `Heuristic` | geeft een bord een waarde en kan uitleggen hoe die tot stand komt |
+| `AIPlayer` | de basisklasse: kiest een zet en onthoudt waarom |
+| `ExpectimaxAI` | ons algoritme, voor Middelmatig en Moeilijk |
+| `GreedyAI` | niveau Makkelijk |
+| `RandomAI`, `MonteCarloAI`, `MinimaxAI` | de alternatieven die ik getest heb |
+| `Algoritme/experiments.py` | laat de algoritmes tegen elkaar spelen |
+| `Algoritme/train.py` | laat de AI de gewichten van de heuristiek leren |
+| `Algoritme/grafieken.py` | maakt de grafieken |
 
-**Leert de AI?** Eerlijk: Expectimax zelf leert niet. Het rekent bij elke zet opnieuw vooruit, zoals een schaakcomputer. Maar de 4 gewichten van de heuristiek kan de AI wel leren uit ervaring. Dat doet `train.py` met een (1+1)-evolutiestrategie (Beyer & Schwefel, 2002):
+**Leert de AI iets?** Expectimax zelf leert niet. Het denkt bij elke zet opnieuw na, zoals een schaakcomputer. Wat wel geleerd kan worden, zijn de gewichten in de heuristiek, dus hoe zwaar elk van de vier kenmerken doorweegt. Daarvoor heb ik een evolutiestrategie gebruikt (Beyer & Schwefel, 2002). De AI past de gewichten telkens een beetje willekeurig aan, speelt daarmee 32 spellen, en houdt de nieuwe gewichten alleen als hij beter scoort. Ik liet hem beginnen met gewichten die allemaal gelijk waren. Tijdens het leren keek hij niet vooruit, zodat zijn score volledig van de heuristiek afhing.
 
-1. Begin met alle gewichten op 1, dus elk kenmerk weegt even zwaar.
-2. Verander de gewichten een beetje willekeurig.
-3. Speel daarmee 32 spellen. Is het gemiddelde beter, dan hou je de nieuwe gewichten.
-4. Doe dat 100 keer. Lukt het vaak, dan worden de stappen groter, anders kleiner.
+![Leercurve](Algoritme/resultaten/leercurve.png)
 
-Ik leer op diepte 0: de AI kijkt alleen naar het bord na zijn eigen zet, dus de score hangt volledig af van de heuristiek. Mijn eerste poging op diepte 1 werkte niet goed: bijna elk spel liep tot het maximum aantal zetten, dus de score zat aan een plafond en er viel niets te verbeteren.
+Om te controleren of hij echt iets geleerd had en niet gewoon die 32 spellen vanbuiten kende, heb ik hem daarna 64 nieuwe spellen laten spelen. Met de startgewichten haalde hij gemiddeld 3 043 punten, met de geleerde gewichten 15 687. Dat is zelfs beter dan de gewichten die ik overgenomen had (5 176).
 
-![Leercurve](resultaten/leercurve.png)
+![Test op nieuwe spellen](Algoritme/resultaten/leren_test.png)
 
-De score ging van gemiddeld 2 877 naar 20 039 punten op de 32 oefenspellen. Om te checken dat de AI die spellen niet gewoon vanbuiten leerde, testte ik op **64 nieuwe spellen**:
+In het echte spel, waar de bot wel vooruitkijkt, maakte het daarentegen bijna geen verschil: 40 703 punten met de geleerde gewichten tegenover 41 516 met de overgenomen. Het vooruitkijken vangt zwakkere gewichten blijkbaar zelf op. Daarom heb ik in het spel de overgenomen gewichten laten staan. De kracht van onze AI zit dus vooral in het vooruitkijken, niet in het leren.
 
-| Gewichten | Gem. score | Haalt 512 | Haalt 1024 |
-|---|---|---|---|
-| Start (alles 1) | 3 043 | 9% | 0% |
-| **Geleerd** | **15 687** | **98%** | **77%** |
-| Met de hand (nneonneo) | 5 176 | 50% | 0% |
-
-![Test op nieuwe spellen](resultaten/leren_test.png)
-
-Het leren werkt dus: de geleerde gewichten zijn 5 keer beter dan de start en zelfs 3 keer beter dan de gewichten die ik met de hand had overgenomen. **Maar** in het echte spel, waar de bot vooruitzoekt, maakte het bijna geen verschil: op diepte 1 haalden de geleerde gewichten gemiddeld 40 703 en de handmatige 41 516 (16 spellen). Het vooruitzoeken vangt zwakkere gewichten op. Daarom gebruikt het spel nog de handmatige gewichten. De kracht van onze AI zit dus vooral in het zoekalgoritme.
-
-**AI-paneel.** Om te tonen hoe de bot beslist, maakte ik een AI-paneel. Speel je tegen de bot, dan opent de link "Open AI-paneel" onderaan (of `http://127.0.0.1:8000/admin`) een pagina die live toont:
-
-- de **beslissingsboom** van de laatste zet: het bord, de 4 richtingen met hun verwachte waarde, de kans-knopen en de gekozen zet (en of het een bewuste fout was);
-- de **heuristiek als één neuron**: de 4 kenmerken van het bord, hun gewicht en hun bijdrage. Een gewogen som is wiskundig hetzelfde als één neuron, al is het geen echt neuraal netwerk;
-- grafieken van de waarde van het bord en de rekentijd per zet;
-- een logboek van de laatste beslissingen.
+**AI-paneel.** Om te tonen hoe de bot nadenkt, heb ik een apart paneel gemaakt (`/admin`). Terwijl je tegen de bot speelt, zie je daar live welke waarde elke richting kreeg, welke zet hij koos en hoe de heuristiek tot haar oordeel komt. Die heuristiek teken ik als één neuron: de vier kenmerken gaan er met hun gewicht in, en eruit komt de waarde van het bord. Er staan ook grafieken bij van de rekentijd en de waarde van het bord per zet.
 
 ### Meetresultaten
 
@@ -375,21 +278,19 @@ Het leren werkt dus: de geleerde gewichten zijn 5 keer beter dan de start en zel
 
 [BrentVileyn]
 
-**Hoofddoelstelling: een AI die zelf 2048 speelt en zo hoog mogelijk scoort.** Gelukt. Op Moeilijk haalde de AI in alle 20 spellen van de meetresultaten de 2048-tegel, met een gemiddelde score van 123 772. Een willekeurige speler komt gemiddeld niet verder dan 1 017 punten en Greedy niet verder dan 1 701.
+Ons hoofddoel was een AI die zelf 2048 speelt en daarbij zo hoog mogelijk scoort. Dat is gelukt. Op Moeilijk haalde de AI in alle 20 gemeten spellen de 2048-tegel, met een gemiddelde score van 123 772. Ter vergelijking: iemand die willekeurig schuift, haalt gemiddeld 1 017 punten, en Greedy 1 701.
 
-**Subdoelstellingen**
+Ook de subdoelstellingen zijn gehaald:
 
 | Subdoelstelling | Resultaat | Gehaald? |
 |---|---|---|
-| 1. Spelregels apart programmeren | `game.py` wordt door de AI, de server en de interface gebruikt | ✅ |
-| 2. Een zoekalgoritme met verschillende moeilijkheden | Expectimax met 3 niveaus die duidelijk verschillen: Makkelijk haalt nooit 512, Middelmatig in 65% van de spellen, Moeilijk altijd 2048 | ✅ |
-| 3. Een interface om te kijken en tegen de AI te spelen | De website, plus het AI-paneel dat toont hoe de bot beslist | ✅ |
-| 4. Alles starten met `python main.py` | Ja | ✅ |
-| 5. Meten met cijfers en grafieken | Meetresultaten per niveau, een vergelijking met 5 andere algoritmes en een leercurve | ✅ |
+| 1. Spelregels apart programmeren | de AI, de server en de interface gebruiken dezelfde spelregels | ja |
+| 2. Zoekalgoritme met verschillende moeilijkheden | drie niveaus die duidelijk van elkaar verschillen | ja |
+| 3. Interface om te kijken en tegen de AI te spelen | de website, plus een AI-paneel dat de beslissingen toont | ja |
+| 4. Alles starten met `python main.py` | werkt | ja |
+| 5. Meten met cijfers en grafieken | meetresultaten per niveau, een vergelijking van algoritmes en een leercurve | ja |
 
-**Wat werkt goed?** Expectimax is de juiste keuze voor dit probleem: in mijn vergelijking scoorde het hoger dan Greedy, Monte Carlo en Minimax op dezelfde spellen, en hoe dieper het zoekt, hoe beter het speelt. Het blijft ook uitlegbaar: je kan bij elke zet zien waarom de bot die koos.
-
-**Wat werkt minder goed?** Het leren van de gewichten werkt op zich (5 keer beter dan de start op nieuwe spellen), maar het maakt de bot in het echte spel niet sterker. En omdat Python traag is, kan de bot maar 2 tot 3 tegels vooruitkijken. Dieper zoeken zou nog betere resultaten geven.
+Expectimax bleek een goede keuze voor dit probleem. Het deed het beter dan de andere algoritmes die we getest hebben, het werd sterker naarmate het verder vooruitkeek, en je kan altijd nagaan waarom het een bepaalde zet koos. Er zijn wel twee beperkingen. Het leren van de gewichten werkt, maar het helpt nauwelijks zodra de bot vooruitkijkt. En omdat Python vrij traag is, kan de bot maar een paar stappen ver kijken.
 
 ### Persoonlijk besluit en reflectie
 
