@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI-paneel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/admin.css">
+</head>
+<body>
+  <div id="app" class="admin">
+    <header class="top">
+      <a class="logo-wrap" href="/" title="Naar het spel">
+        <div class="logo">2048</div>
+        <div><div class="brand">AI-paneel</div><div class="sub">Kijk mee in het hoofd van de bot</div></div>
+      </a>
+      <div id="status" class="pill done"><span class="dot"></span>Verbinden...</div>
+    </header>
+
+    <section id="empty" class="panel-card hidden">
+      <h2>Nog geen spel tegen de bot</h2>
+      <p class="hint">Open het spel in een ander tabblad (<a href="/" target="_blank">2048 Arena</a>),
+        kies <b>Tegen de bot</b> en speel. Dit paneel volgt het laatste spel tegen de bot live.</p>
+    </section>
+
+    <div id="live" class="hidden">
+      <div id="tiles" class="kpis"></div>
+
+      <section class="panel-card">
+        <div class="card-head">
+          <h2>Beslissingsboom van de laatste zet</h2>
+          <span id="tree-note" class="hint"></span>
+        </div>
+        <p class="hint">Links het bord dat de bot zag. Voor elke zet rekent hij de
+          <b>verwachte waarde</b> uit: na de zet valt er een nieuwe tegel (2 met 90%, 4 met 10%) op een lege cel,
+          en dat gemiddelde neemt hij over alle mogelijkheden. De zet met de hoogste waarde wint.</p>
+        <div id="tree" class="svg-wrap"></div>
+      </section>
+
+      <section class="panel-card">
+        <div class="card-head"><h2>De heuristiek: één neuron</h2></div>
+        <p class="hint">Aan het einde van de zoekboom beoordeelt de bot elk bord met een gewogen som van
+          4 kenmerken, net zoals één neuron in een neuraal netwerk: kenmerk × gewicht, alles opgeteld.
+          Oranje lijnen tellen op, blauwe trekken af. Hoe dikker, hoe meer invloed. Hieronder: het huidige bord van de bot.
+          (Middel en Hard gebruiken deze heuristiek; Easy niet.)</p>
+        <div class="neuron-row">
+          <div id="neuron" class="svg-wrap"></div>
+          <table id="feature-table" class="table"></table>
+        </div>
+      </section>
+
+      <div class="charts">
+        <section class="panel-card">
+          <h2>Waarde van het bord per zet</h2>
+          <p class="hint">Hoe goed de bot zijn eigen bord vond (heuristiek). Daalt die, dan wordt het bord voller of rommeliger.</p>
+          <div id="chart-value" class="chart"></div>
+        </section>
+        <section class="panel-card">
+          <h2>Rekentijd per zet (ms)</h2>
+          <p class="hint">Blauw = gewone zet, oranje = de bot zocht 3 lagen diep (op Hard als het bord bijna vol is). Dat zijn de pieken.</p>
+          <div id="chart-time" class="chart"></div>
+        </section>
+      </div>
+
+      <section class="panel-card">
+        <h2>Laatste beslissingen</h2>
+        <div class="table-scroll"><table id="log" class="table"></table></div>
+      </section>
+    </div>
+
+    <section class="panel-card">
+      <h2>Werkt het algoritme? En leert het?</h2>
+      <p class="hint">Grafieken uit <code>python experiments.py</code>, <code>python train.py</code> en
+        <code>python grafieken.py</code>. Ontbreekt er een grafiek, voer die scripts dan eerst uit.</p>
+      <div class="figures">
+        <figure><img src="/resultaten/vergelijking_score.png" alt="Gemiddelde score per algoritme" onerror="this.parentElement.classList.add('missing')"><figcaption>Gemiddelde score per algoritme</figcaption></figure>
+        <figure><img src="/resultaten/vergelijking_tegels.png" alt="Percentage spellen dat een tegel haalt" onerror="this.parentElement.classList.add('missing')"><figcaption>Hoeveel procent van de spellen haalt 512 / 1024 / 2048?</figcaption></figure>
+        <figure><img src="/resultaten/leercurve.png" alt="Leercurve van de gewichten" onerror="this.parentElement.classList.add('missing')"><figcaption>Leercurve: de AI leert zijn gewichten</figcaption></figure>
+        <figure><img src="/resultaten/leren_test.png" alt="Test op nieuwe spellen" onerror="this.parentElement.classList.add('missing')"><figcaption>Test op nieuwe spellen: start, geleerd en handmatig</figcaption></figure>
+      </div>
+    </section>
+  </div>
+  <div id="tooltip" class="tooltip hidden"></div>
+  <script src="/admin.js"></script>
+</body>
+</html>

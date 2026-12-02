@@ -1,2 +1,4 @@
 __pycache__/
 *.pyc
+Algoritme/resultaten/*.json
+Algoritme/resultaten/*.txt

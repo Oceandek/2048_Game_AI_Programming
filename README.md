@@ -97,6 +97,8 @@ Dat het bij hen werkte, wou nog niet zeggen dat het voor ons de beste keuze was.
 | Expectimax, 1 diep | rekent met de echte kansen | 29 956 | 80% |
 | Expectimax, 2 tot 3 diep (gekozen) | hetzelfde, maar dieper | 38 571 | 80% |
 
+Ik heb dit gemeten met `Algoritme/experiments.py`: elk algoritme speelde dezelfde 10 spellen, met een maximum van 2000 zetten per spel. Daardoor liggen de scores lager dan in de meetresultaten van Lars, waar elk spel zonder limiet tot het einde gespeeld werd.
+
 ![Gemiddelde score per algoritme](Algoritme/resultaten/vergelijking_score.png)
 
 ![Percentage spellen dat 512, 1024 en 2048 haalt](Algoritme/resultaten/vergelijking_tegels.png)
@@ -335,6 +337,9 @@ Expectimax bleek een goede keuze voor dit probleem. Het deed het beter dan de an
 [BrentVileyn]
 
 - nneonneo. (2014). *2048-ai* [Broncode]. GitHub. https://github.com/nneonneo/2048-ai
+- Beyer, H.-G., & Schwefel, H.-P. (2002). Evolution strategies – A comprehensive introduction. *Natural Computing, 1*(1), 3–52. https://doi.org/10.1023/A:1015059928466
+- Russell, S., & Norvig, P. (2021). *Artificial intelligence: A modern approach* (4th ed.). Pearson.
+- Stack Overflow. (2014). *What is the optimal algorithm for the game 2048?* https://stackoverflow.com/questions/22342854
 
 [OceanDekeyser]
 

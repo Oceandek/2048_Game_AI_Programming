@@ -1,0 +1,65 @@
+/* admin.css - AI-paneel (bouwt verder op style.css) */
+
+.admin { padding-bottom: 80px; }
+.admin a { color: var(--blue); }
+.admin .logo-wrap { text-decoration: none; color: var(--text); }
+.hidden { display: none !important; }
+code { background: var(--card-dark); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; font-size: .9em; }
+
+.panel-card {
+  background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+  padding: 26px 28px; margin-top: 24px;
+}
+.panel-card h2 { font-size: 21px; font-weight: 700; }
+.panel-card > .hint { margin-top: 6px; max-width: 900px; }
+.card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-top: 32px; }
+.kpi { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px 20px; }
+.kpi .k { font-size: 12px; letter-spacing: .12em; color: var(--muted); text-transform: uppercase; }
+.kpi .v { font-size: 26px; font-weight: 800; margin-top: 6px; }
+.kpi .s { color: var(--muted); font-size: 13px; margin-top: 2px; }
+
+.svg-wrap { margin-top: 18px; width: 100%; overflow-x: auto; }
+.svg-wrap svg { display: block; width: 100%; height: auto; min-width: 640px; }
+.svg-wrap text { font-family: Inter, "Segoe UI", system-ui, sans-serif; }
+
+.neuron-row { display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; align-items: center; }
+.neuron-row .svg-wrap svg { min-width: 520px; }
+
+.table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 14px; }
+.table th { text-align: left; font-weight: 500; color: var(--muted); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.table td { padding: 9px 10px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.table td.num, .table th.num { text-align: right; }
+.table tr:last-child td { border-bottom: 0; }
+.table-scroll { overflow-x: auto; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; }
+.badge.mistake { background: #3a1d1d; color: var(--red); }
+.badge.ok { background: #13291f; color: var(--green); }
+
+.charts { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.chart { margin-top: 16px; position: relative; }
+.chart svg { display: block; width: 100%; height: auto; }
+.chart .empty { color: var(--muted); padding: 40px 0; text-align: center; }
+
+.tooltip {
+  position: fixed; z-index: 10; pointer-events: none; background: var(--text); color: var(--bg);
+  border-radius: 10px; padding: 8px 12px; font-size: 13px; line-height: 1.45; box-shadow: 0 6px 20px rgba(0,0,0,.35);
+  max-width: 260px;
+}
+
+.figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; margin-top: 18px; }
+.figures figure { margin: 0; background: #fff; border-radius: 14px; padding: 10px; }
+.figures img { width: 100%; display: block; border-radius: 8px; }
+.figures figcaption { color: #333; font-size: 13px; padding: 8px 4px 2px; }
+.figures figure.missing { background: var(--card-dark); border: 1px dashed var(--line2); }
+.figures figure.missing img { display: none; }
+.figures figure.missing figcaption { color: var(--muted); }
+.figures figure.missing figcaption::after { content: " (nog niet gemaakt)"; }
+
+@media (max-width: 1000px) {
+  .charts, .neuron-row { grid-template-columns: 1fr; }
+}
+@media (max-width: 700px) {
+  .panel-card { padding: 20px 16px; }
+}
