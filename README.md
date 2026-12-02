@@ -117,6 +117,8 @@ Het grote voordeel van Expectimax is dat het het toeval van 2048 meerekent. Je h
 
 Alles is geschreven in Python 3.13 op Windows 11. De AI zelf gebruikt alleen de standaardbibliotheek van Python. Voor de experimenten verdeel ik het werk over alle processorkernen met `multiprocessing`. De grafieken maak ik met matplotlib. Een gewone laptop is genoeg. Er is geen GPU nodig, ook niet om de gewichten te leren.
 
+We gebruiken geen dataset. Expectimax rekent bij elke zet vooruit, en om de gewichten te leren speelt de AI zijn eigen spellen. Deployen is niet nodig: je start alles met python main.py, zonder .exe, Docker of pip install. Het spel gebruikt alleen de standaardbibliotheek van Python. Enkel wie de grafieken opnieuw wil maken, heeft matplotlib nodig.
+
 ## 4. Resultaat
 
 ### Overzicht
@@ -298,7 +300,7 @@ De scores liggen hoger dan in de vergelijking van Brent bij de analyse. Dat komt
 
 [BrentVileyn]
 
-Ons hoofddoel was een AI die zelf 2048 speelt en zo hoog mogelijk scoort. Dat is gelukt. Op Moeilijk haalde de AI in alle 20 gemeten spellen de 2048-tegel, met een gemiddelde score van 123 772. Ter vergelijking: iemand die willekeurig schuift, haalt gemiddeld 1 017 punten en Greedy 1 701.
+Ons hoofddoel was een AI die zelf 2048 speelt en zo hoog mogelijk scoort. Dat is gelukt. Op Moeilijk haalde de AI in alle 20 gemeten spellen de 2048-tegel, met een gemiddelde score van 123 772. Ter vergelijking: iemand die willekeurig schuift, haalt gemiddeld 1 017 punten en Greedy 1 701. Daarmee is ook de vraag uit de probleemstelling beantwoord: door het toeval mee te rekenen in plaats van het te negeren, beslist de AI goed, ook al weet hij niet waar de volgende tegel komt.
 
 Ook de subdoelstellingen zijn gehaald:
 
