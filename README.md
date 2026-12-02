@@ -257,6 +257,14 @@ In het echte spel kijkt de bot wel vooruit. Daar maakte het bijna geen verschil:
 | Middelmatig (Expectimax, 1 zet vooruit, 5% fouten) | 95% | 65% | 20% | 5% | 8 036 |
 | Moeilijk (Expectimax, 2 tot 3 zetten vooruit) | 100% | 100% | 100% | 100% | 123 772 |
 
+**Hoe lees je de tabel?** Elke rij is een speler die 20 spellen speelde, telkens tot hij vastzat.
+
+- **Willekeurige zetten** schuift zomaar wat. Zo slecht speel je zonder enig nadenken.
+- **Greedy zonder fouten** kiest altijd de zet die nu meteen de meeste punten geeft. Verder kijkt hij niet.
+- **Makkelijk, Middelmatig en Moeilijk** zijn de drie niveaus van onze bot, precies zoals in het spel. Makkelijk is Greedy die in 30% van de zetten expres iets willekeurigs doet. Middelmatig is Expectimax die 1 zet vooruitkijkt en in 5% van de zetten expres een fout maakt. Moeilijk is Expectimax die 2 tot 3 zetten vooruitkijkt, zonder fouten.
+
+De kolommen 256 tot 2048 tonen in hoeveel van de 20 spellen de speler minstens die tegel haalde. Middelmatig heeft bijvoorbeeld 65% bij 512. Dat wil zeggen dat hij in 13 van de 20 spellen een tegel van 512 of hoger had. De laatste kolom is de gemiddelde eindscore. Die is bij Moeilijk zo hoog omdat het spel na 2048 niet stopt. De bot speelt gewoon verder en maakt nog grotere tegels.
+
 ![Meetresultaten](meetresultaten.png)
 
 **Wat tonen de cijfers?** Willekeurig schuiven en Greedy halen nooit 512. Zodra de AI vooruitkijkt en het toeval meerekent, gaat het veel beter. Op 1 zet diep haalt hij 512 in 65% van de spellen. Op 2 tot 3 zetten diep haalt hij in alle 20 spellen 2048. Hoe verder de AI vooruitkijkt, hoe beter hij speelt. En alle niveaus met Expectimax liggen ver boven de basislijnen. Dat toont dat het algoritme werkt voor ons probleem. Een zet op Moeilijk duurde in onze meting gemiddeld zo'n 30 ms.
