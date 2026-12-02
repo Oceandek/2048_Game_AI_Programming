@@ -135,12 +135,15 @@ Het project bestaat uit drie delen die via `main.py` en `app.py` aan elkaar hang
 
 ### Bestanden, functies en klassen
 
+[OceanDekeyser]
+
 | Bestand | Wat | Functies en klassen |
 |---|---|---|
 | `main.py` | Startpunt: start de website, of het spel in de terminal | `play()` |
 | `game.py` | Spelregels | `new_board`, `add_tile`, `merge_row`, `move_left`, `reverse`, `transpose`, `move`, `valid_moves`, `game_over`, `print_board` |
 | `app.py` | Webserver: koppelt de website aan de spelregels en de AI | klassen `Player`, `Match`, `Handler`, `Server`; functies `api_start`, `api_move`, `api_bot`, `api_undo`, `main` |
 | `Algoritme/ai.py` | De AI met drie moeilijkheden | klassen `AIPlayer`, `GreedyAI`, `ExpectimaxAI`; functies `evaluate`, `make_ai` |
+| `meet_en_vul.py` | Meetscript: laat elk niveau een aantal spellen spelen en telt de gehaalde tegels en de score | `nieuw_bord`, `doe_zet`, `maak_speler`, `kies_zet`, `speel_spel`, `meet`, `vul_dia` |
 | `Web/` | De website | `index.html`, `style.css`, `app.js` |
 | `interface_layout/` | Het ontwerp van de schermen | |
 | `interface/` | Eerste versie van de interface in tkinter (wordt niet gebruikt door `main.py`) | |
