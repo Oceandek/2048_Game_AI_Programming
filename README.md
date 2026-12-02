@@ -2,7 +2,7 @@
 
 Schoolproject AI Programming (VIVES Brugge, Elektronica-ICT, 2026-2027).
 
-We maken het spel 2048, maar dan speelt een AI het zelf. Voor elke zet kijkt de AI vooruit naar wat er kan gebeuren, inclusief de willekeurige nieuwe tegel, en kiest daarna de beste zet.
+We maken het spel 2048, maar dan speelt een AI het zelf. Voor elke zet kijkt de AI vooruit naar wat er kan gebeuren. Ook de willekeurige nieuwe tegel rekent hij mee. Daarna kiest hij de beste zet.
 
 ## Wie doet wat
 
@@ -12,7 +12,7 @@ We maken het spel 2048, maar dan speelt een AI het zelf. Voor elke zet kijkt de 
 
 <img src="https://github.com/Brent69420809.png" width="24" align="center"> **[Brent Vileyn](https://github.com/Brent69420809)**: algoritme (de AI die de beste zet kiest)
 
-In elk onderdeel staat bij elk stuk tekst wie het geschreven heeft: `[LarsYsebaert]`, `[OceanDekeyser]` of `[BrentVileyn]`.
+Bij elk stuk tekst staat wie het geschreven heeft: `[LarsYsebaert]`, `[OceanDekeyser]` of `[BrentVileyn]`.
 
 | Onderdeel van het rapport | Wie |
 |---|---|
@@ -28,7 +28,7 @@ In elk onderdeel staat bij elk stuk tekst wie het geschreven heeft: `[LarsYsebae
 
 ## Starten
 
-Je hebt enkel Python 3 nodig, er zijn geen extra pakketten nodig.
+Je hebt enkel Python 3 nodig. Extra pakketten zijn niet nodig.
 
 ```
 python main.py              # start de website, er opent vanzelf een tabblad in je browser
@@ -40,7 +40,7 @@ De website draait op `http://localhost:8000`. Stoppen doe je met `Ctrl+C` in de 
 **Gamemodes**
 
 - **Singleplayer**: je speelt alleen en probeert de 2048-tegel te halen. Je kan een zet ongedaan maken.
-- **Tegen de bot**: jij speelt links, de bot rechts. Jullie doen om de beurt een zet en krijgen dezelfde tegels. Wie als eerste de doelscore haalt (1 000, 2 500 of 5 000), wint. Zit iemand vast, dan wint de hoogste score.
+- **Tegen de bot**: jij speelt links en de bot rechts. Jullie doen om de beurt een zet en krijgen dezelfde tegels. Wie als eerste de doelscore haalt (1 000, 2 500 of 5 000) wint. Zit iemand vast, dan wint de hoogste score.
 
 **Besturing**: pijltjestoetsen of W, A, S, D. Op een AZERTY-toetsenbord werken Z, Q, S, D vanzelf ook.
 
@@ -50,11 +50,11 @@ De website draait op `http://localhost:8000`. Stoppen doe je met `Ctrl+C` in de 
 
 [OceanDekeyser]
 
-**Hoofddoelstelling**: een AI maken die zelfstandig 2048 speelt en daarbij zo hoog mogelijk scoort, door vooruit te kijken naar zijn eigen zetten én naar de willekeurige nieuwe tegel.
+**Hoofddoelstelling**: een AI maken die zelf 2048 speelt en zo hoog mogelijk scoort. Hij doet dat door vooruit te kijken naar zijn eigen zetten én naar de willekeurige nieuwe tegel.
 
 **Subdoelstellingen**:
 
-1. De spelregels van 2048 correct en los van de rest programmeren, zodat de AI en de interface dezelfde regels gebruiken. *(Ocean)*
+1. De spelregels van 2048 correct en apart programmeren, zodat de AI en de interface dezelfde regels gebruiken. *(Ocean)*
 2. Een zoekalgoritme maken dat de beste zet kiest, met verschillende moeilijkheden. *(Brent)*
 3. Een interface waarin je het spel ziet, zelf kan spelen en tegen de AI kan spelen. *(Lars)*
 4. Alles koppelen tot één programma dat je start met `python main.py`. *(Ocean)*
@@ -64,11 +64,11 @@ De website draait op `http://localhost:8000`. Stoppen doe je met `Ctrl+C` in de 
 
 [LarsYsebaert]
 
-**Probleem.** In 2048 schuif je tegels over een bord van 4 bij 4. Gelijke tegels smelten samen, en het doel is de tegel 2048 te halen. Het moeilijke is dat er na elke zet op een willekeurig leeg vak een nieuwe tegel verschijnt: in 90% van de gevallen een 2, anders een 4. Je weet dus nooit precies hoe het bord er na je zet uitziet. Een AI die alleen kijkt naar de punten die een zet nu oplevert, ziet dat toeval niet. Hij schuift tegels door elkaar, het bord loopt vol en het spel stopt al snel. De vraag van ons project is: hoe laat je een AI goed beslissen als een deel van wat er gebeurt door toeval bepaald wordt?
+**Probleem.** In 2048 schuif je tegels over een bord van 4 bij 4. Gelijke tegels smelten samen. Het doel is de tegel 2048 te halen. Het moeilijke is dat er na elke zet een nieuwe tegel verschijnt op een willekeurig leeg vak. Meestal is dat een 2 (90%) en soms een 4. Je weet dus nooit precies hoe het bord er na je zet uitziet. Een AI die alleen kijkt naar de punten van nu ziet dat toeval niet. Hij schuift de tegels door elkaar en het bord loopt snel vol. De vraag van ons project is dan ook: hoe laat je een AI goed beslissen als een deel van het spel toeval is?
 
-**Maatschappelijke context.** Beslissen zonder alles te weten komt overal voor: een route plannen als je het verkeer niet kent, een voorraad bestellen als je de vraag niet zeker weet, of een zet kiezen in een spel met dobbelstenen. 2048 is daar een kleine en duidelijke testcase voor. De regels zijn eenvoudig, het toeval is precies gekend, en je kan meten hoe goed een AI speelt aan de hand van de tegels en de score die hij haalt.
+**Maatschappelijke context.** Beslissen zonder alles te weten komt overal voor. Denk aan een route plannen als je het verkeer niet kent, of een voorraad bestellen als je niet zeker weet hoeveel je zal verkopen. 2048 is daar een kleine en duidelijke testcase voor. De regels zijn eenvoudig en het toeval is precies gekend. Hoe goed een AI speelt, kan je meten aan de tegels en de score die hij haalt.
 
-**Doelgroep.** Medestudenten en spelers die zelf 2048 willen spelen of het tegen een AI willen opnemen, en iedereen die wil zien hoe een zoekalgoritme met toeval omgaat. Daarom kan je in ons spel ook kiezen hoe sterk de bot is.
+**Doelgroep.** Medestudenten en spelers die 2048 willen spelen of het tegen een AI willen opnemen. Maar ook iedereen die wil zien hoe een zoekalgoritme met toeval omgaat. Daarom kan je in ons spel kiezen hoe sterk de bot is.
 
 ## 3. Analyse
 
@@ -76,17 +76,17 @@ De website draait op `http://localhost:8000`. Stoppen doe je met `Ctrl+C` in de 
 
 ### Welk algoritme?
 
-Voor de AI heb ik Expectimax gebruikt. Dat is een zoekalgoritme dat vooruitkijkt naar wat er na een zet allemaal kan gebeuren. Het verschil met een gewoon zoekalgoritme is dat het rekening houdt met toeval. In de zoekboom wisselen twee soorten stappen elkaar af. In een MAX-knoop kiest de AI zelf, dus neemt hij de zet met de hoogste waarde. In een KANS-knoop beslist het spel waar de nieuwe tegel komt. Daar kan de AI niets aan doen, dus neemt hij het gemiddelde over alle mogelijkheden, rekening houdend met de kans op een 2 (90%) of een 4 (10%).
+Voor de AI heb ik Expectimax gebruikt. Dat is een zoekalgoritme dat vooruitkijkt naar wat er na een zet allemaal kan gebeuren. Het verschil met een gewoon zoekalgoritme is dat het rekening houdt met toeval. In de zoekboom wisselen twee soorten stappen elkaar af. In een MAX-knoop kiest de AI zelf. Hij neemt dan de zet met de hoogste waarde. In een KANS-knoop beslist het spel waar de nieuwe tegel komt. Daar kan de AI niets aan doen. Hij neemt dus het gemiddelde over alle mogelijkheden en houdt rekening met de kans op een 2 (90%) of een 4 (10%).
 
 ![Zoekboom van Expectimax](Algoritme/resultaten/expectimax_boom.png)
 
-Je kan die boom niet tot het einde van het spel doorzoeken, dan duurt één zet uren. Daarom stopt de AI na een paar stappen en schat hij hoe goed het bord op dat moment is. Dat doet een heuristiek, die naar vier dingen kijkt: hoeveel lege vakken er zijn, hoeveel tegels er kunnen samensmelten, of de tegels netjes oplopen naar een hoek, en hoe groot en verspreid de tegels liggen. Elk van die dingen krijgt een gewicht en alles wordt opgeteld. Een bord met veel ruimte en een mooie volgorde krijgt dus een hoge score.
+Je kan die boom niet tot het einde van het spel doorzoeken, want dan duurt één zet uren. Daarom stopt de AI na een paar stappen en schat hij hoe goed het bord op dat moment is. Dat doet een heuristiek. Die kijkt naar vier dingen: hoeveel lege vakken er zijn, hoeveel tegels kunnen samensmelten, of de tegels netjes oplopen naar een hoek en hoe groot en verspreid de tegels liggen. Elk van die dingen krijgt een gewicht en alles wordt opgeteld. Een bord met veel ruimte en een mooie volgorde krijgt dus een hoge score.
 
 ### Waarom Expectimax?
 
-Ik ben op Expectimax gekomen door te kijken hoe anderen een AI voor 2048 gemaakt hebben. Het project *2048-ai* van nneonneo (2014) gebruikt het, en het komt ook telkens terug in de bekende Stack Overflow-vraag over het beste algoritme voor 2048 (Stack Overflow, 2014). De gewichten van mijn heuristiek heb ik uit dat project overgenomen.
+Ik ben op Expectimax gekomen door te kijken hoe anderen een AI voor 2048 gemaakt hebben. Het project *2048-ai* van nneonneo (2014) gebruikt het. Het komt ook telkens terug in de bekende Stack Overflow-vraag over het beste algoritme voor 2048 (Stack Overflow, 2014). De gewichten van mijn heuristiek heb ik uit dat project overgenomen.
 
-Dat het bij hen werkte, wou natuurlijk nog niet zeggen dat het voor ons ook de beste keuze was. Op papier klopt het wel: 2048 speel je niet tegen een tegenstander maar tegen het toeval, en daar is Expectimax precies voor bedoeld (Russell & Norvig, 2021). Om zeker te zijn heb ik het ook getest tegen andere algoritmes. Ze speelden allemaal dezelfde 10 spellen, met hetzelfde toeval en dezelfde heuristiek. Zo hangt het verschil alleen af van hoe het algoritme zoekt.
+Dat het bij hen werkte, wou nog niet zeggen dat het voor ons de beste keuze was. Op papier klopt het wel. 2048 speel je niet tegen een tegenstander maar tegen het toeval, en daar is Expectimax precies voor bedoeld (Russell & Norvig, 2021). Om zeker te zijn heb ik het ook getest tegen andere algoritmes. Ze speelden allemaal dezelfde 10 spellen met hetzelfde toeval en dezelfde heuristiek. Zo hangt het verschil alleen af van hoe het algoritme zoekt.
 
 | Algoritme | Idee | Gem. score | Haalt 2048 |
 |---|---|---|---|
@@ -101,19 +101,19 @@ Dat het bij hen werkte, wou natuurlijk nog niet zeggen dat het voor ons ook de b
 
 ![Percentage spellen dat 512, 1024 en 2048 haalt](Algoritme/resultaten/vergelijking_tegels.png)
 
-Greedy kijkt niet vooruit en zit al snel vast. Monte Carlo doet het niet slecht, maar omdat het met willekeurige spelletjes werkt, zit er veel toeval in de resultaten. Minimax viel beter mee dan ik verwachtte, maar het speelt te voorzichtig, omdat het denkt dat er een tegenstander is die de tegel altijd op de slechtste plek legt. Aan reinforcement learning of deep learning ben ik niet begonnen. Dat vraagt veel training en rekenkracht, het is moeilijk uit te leggen hoe het tot een beslissing komt, en het project mocht ook niet enkel ML/DL zijn.
+Greedy kijkt niet vooruit en zit al snel vast. Monte Carlo doet het niet slecht. Maar omdat het met willekeurige spelletjes werkt, zit er veel toeval in de resultaten. Minimax viel beter mee dan ik verwachtte. Toch speelt het te voorzichtig, omdat het denkt dat een tegenstander de tegel altijd op de slechtste plek legt. Aan reinforcement learning of deep learning ben ik niet begonnen. Dat vraagt veel training en rekenkracht en het is moeilijk uit te leggen hoe het tot een beslissing komt. Het project mocht ook niet enkel ML/DL zijn.
 
 ### Hoe kwam ik tot de conclusie dat het werkt?
 
-Ik heb het niet op één ding gebaseerd. Bestaande projecten gebruiken het, de theorie zegt dat het past, en mijn eigen metingen bevestigen het. Bij die metingen keek ik niet alleen naar de score, maar ook naar welke tegels gehaald werden en hoe lang het algoritme volhield. Expectimax scoorde het hoogst: ongeveer 20 keer meer dan Greedy en 42% meer dan Minimax. Het hield het ook het langst vol. In 70% van de spellen zat het na 2000 zetten nog altijd niet vast, terwijl de andere algoritmes allemaal vastliepen. Wat me het meest overtuigde: het speelt beter naarmate het verder vooruitkijkt (+29% van 1 naar 2-3 diep). Het vooruitkijken maakt dus echt het verschil.
+Ik heb het niet op één ding gebaseerd. Bestaande projecten gebruiken het, de theorie zegt dat het past en mijn eigen metingen bevestigen het. Bij die metingen keek ik niet alleen naar de score. Ik keek ook naar welke tegels gehaald werden en hoe lang het algoritme volhield. Expectimax scoorde het hoogst: ongeveer 20 keer meer dan Greedy en 42% meer dan Minimax. Het hield het ook het langst vol. In 70% van de spellen zat het na 2000 zetten nog altijd niet vast. De andere algoritmes liepen allemaal vast. Wat me het meest overtuigde: het speelt beter naarmate het verder vooruitkijkt (+29% van 1 naar 2-3 diep). Het vooruitkijken maakt dus echt het verschil.
 
 ### Plus- en minpunten
 
-Het grote voordeel van Expectimax is dat het het toeval van 2048 juist meerekent. Je hebt geen dataset of GPU nodig, en je kan bij elke zet nagaan waarom de AI die gekozen heeft. Je kan het ook makkelijk sterker of zwakker maken door minder of meer vooruit te laten kijken. Het nadeel is dat het rekenwerk heel snel groeit met elke stap die je verder kijkt. In Python ben je daardoor beperkt tot een paar stappen. Hoe goed het speelt, hangt ook sterk af van hoe goed de heuristiek is.
+Het grote voordeel van Expectimax is dat het het toeval van 2048 meerekent. Je hebt geen dataset of GPU nodig. Je kan bij elke zet nagaan waarom de AI die gekozen heeft. Je kan het ook makkelijk sterker of zwakker maken door meer of minder vooruit te laten kijken. Het nadeel is dat het rekenwerk heel snel groeit met elke stap die je verder kijkt. In Python ben je daardoor beperkt tot een paar stappen. Hoe goed het speelt, hangt ook sterk af van de heuristiek.
 
 ### Tools, hardware en libraries
 
-Alles is geschreven in Python 3.13, op Windows 11. De AI zelf gebruikt alleen de standaardbibliotheek van Python. Voor de experimenten verdeel ik het werk over alle processorkernen met `multiprocessing`, en de grafieken maak ik met matplotlib. Een gewone laptop is genoeg: er is geen GPU nodig, ook niet om de gewichten te leren.
+Alles is geschreven in Python 3.13 op Windows 11. De AI zelf gebruikt alleen de standaardbibliotheek van Python. Voor de experimenten verdeel ik het werk over alle processorkernen met `multiprocessing`. De grafieken maak ik met matplotlib. Een gewone laptop is genoeg. Er is geen GPU nodig, ook niet om de gewichten te leren.
 
 ## 4. Resultaat
 
@@ -121,7 +121,7 @@ Alles is geschreven in Python 3.13, op Windows 11. De AI zelf gebruikt alleen de
 
 [OceanDekeyser]
 
-Het project bestaat uit drie delen die via `main.py` en `app.py` aan elkaar hangen:
+Het project bestaat uit drie delen. Ze hangen aan elkaar via `main.py` en `app.py`:
 
 ```
  Browser (Web/)                Python-server (app.py)
@@ -152,9 +152,9 @@ Het project bestaat uit drie delen die via `main.py` en `app.py` aan elkaar hang
 
 [OceanDekeyser]
 
-Het bord is een lijst van 4 rijen met elk 4 getallen, waarbij `0` een leeg vak is. Bij een zet schuiven alle tegels in één richting, en gelijke tegels smelten samen. Elke tegel smelt maar één keer per zet: `[2, 2, 2, 2]` wordt `[4, 4, 0, 0]`. De punten van een zet zijn de som van de nieuwe tegels.
+Het bord is een lijst van 4 rijen met elk 4 getallen. Een `0` is een leeg vak. Bij een zet schuiven alle tegels in één richting en smelten gelijke tegels samen. Elke tegel smelt maar één keer per zet: `[2, 2, 2, 2]` wordt `[4, 4, 0, 0]`. De punten van een zet zijn de som van de nieuwe tegels.
 
-Alleen naar links schuiven is echt uitgeschreven (`merge_row` en `move_left`). De andere richtingen draaien het bord eerst om, schuiven naar links en draaien het terug:
+Alleen naar links schuiven is echt uitgeschreven (`merge_row` en `move_left`). Voor de andere richtingen draai je het bord eerst om. Daarna schuif je naar links en draai je het terug:
 
 | Richting | Hoe |
 |---|---|
@@ -163,27 +163,27 @@ Alleen naar links schuiven is echt uitgeschreven (`merge_row` en `move_left`). D
 | boven | rijen en kolommen wisselen (`transpose`), naar links, terug wisselen |
 | onder | `transpose` en `reverse`, naar links, terug |
 
-Zo staat de logica van het samenvoegen maar op één plaats. Na een geldige zet zet `add_tile` op een willekeurig leeg vak een nieuwe tegel: in 90% van de gevallen een 2, anders een 4. `add_tile` krijgt een eigen toevalsgenerator mee, zodat de speler en de bot in "tegen de bot" exact dezelfde tegels krijgen. Het spel is gedaan (`game_over`) als geen enkele zet nog iets verandert.
+Zo staat de logica van het samenvoegen maar op één plaats. Na een geldige zet zet `add_tile` een nieuwe tegel op een willekeurig leeg vak. In 90% van de gevallen is dat een 2, anders een 4. `add_tile` krijgt een eigen toevalsgenerator mee. Daardoor krijgen de speler en de bot in "tegen de bot" exact dezelfde tegels. Het spel is gedaan (`game_over`) als geen enkele zet nog iets verandert.
 
 ### Main en server (`main.py`, `app.py`)
 
 [OceanDekeyser]
 
-Main is de lijm tussen de spelregels, de AI en de interface. `main.py` start alles, `app.py` is een kleine webserver (alleen de standaardbibliotheek van Python). De browser stuurt elke actie naar de server (bv. `POST /api/move`) en krijgt het nieuwe bord terug als JSON. De server:
+Main is de lijm tussen de spelregels, de AI en de interface. `main.py` start alles. `app.py` is een kleine webserver die alleen de standaardbibliotheek van Python gebruikt. De browser stuurt elke actie naar de server (bv. `POST /api/move`) en krijgt het nieuwe bord terug als JSON. De server doet het volgende:
 
-- start een nieuw spel met de modus, de moeilijkheid en de doelscore die op het startscherm gekozen zijn,
-- voert de zet van de speler uit, telt de punten op bij de score en zet een nieuwe tegel op het bord,
-- houdt de vorige zetten bij, zodat je in singleplayer een zet ongedaan kan maken,
-- laat in de modus "tegen de bot" daarna de AI zijn zet kiezen, met een korte pauze zodat je kan volgen wat hij doet,
-- controleert na elke zet of iemand de doelscore haalt of vastloopt.
+- Hij start een nieuw spel met de modus, de moeilijkheid en de doelscore van het startscherm.
+- Hij voert de zet van de speler uit, telt de punten op en zet een nieuwe tegel op het bord.
+- Hij houdt de vorige zetten bij. Zo kan je in singleplayer een zet ongedaan maken.
+- In "tegen de bot" laat hij daarna de AI een zet kiezen. Er zit een korte pauze tussen, zodat je kan volgen wat de bot doet.
+- Na elke zet kijkt hij of iemand de doelscore haalt of vastloopt.
 
-De klasse `Player` is één bord met een score en een geschiedenis. `Match` bevat twee spelers die om de beurt spelen en beslist wie wint. De AI denkt na buiten de lock van de server, zodat andere verzoeken niet hoeven te wachten.
+De klasse `Player` is één bord met een score en een geschiedenis. `Match` bevat twee spelers die om de beurt spelen en beslist wie wint. De AI denkt na buiten de lock van de server. Andere verzoeken moeten dus niet wachten.
 
 ### De interface (`Web/`)
 
 [LarsYsebaert]
 
-Ik heb eerst alle schermen ontworpen (map `interface_layout/`), en ze daarna scherm per scherm nagebouwd in tkinter (map `interface/`, met een bestand per scherm: `screen_start.py`, `screen_single.py`, `screen_versus.py`, `screen_result.py` en een gemeenschappelijke basis in `ui_base.py`). Die tkinter-versie was onze eerste interface. De website in `Web/`, die `main.py` nu start, volgt hetzelfde ontwerp.
+Ik heb eerst alle schermen ontworpen in de map `interface_layout/`. Daarna heb ik ze scherm per scherm nagebouwd in tkinter, in de map `interface/`. Elk scherm heeft daar een eigen bestand (`screen_start.py`, `screen_single.py`, `screen_versus.py` en `screen_result.py`), met een gedeelde basis in `ui_base.py`. Die tkinter-versie was onze eerste interface. De website in `Web/` volgt hetzelfde ontwerp en is wat `main.py` nu start.
 
 | Startscherm | Tegen de bot |
 |---|---|
@@ -193,18 +193,18 @@ Ik heb eerst alle schermen ontworpen (map `interface_layout/`), en ze daarna sch
 |---|---|
 | ![Singleplayer](interface_layout/2048_2_Singleplayer.png) | ![Einde van de ronde](interface_layout/2048_4_Einde_van_de_ronde.png) |
 
-- **Startscherm**: je kiest Singleplayer of Tegen de bot, en bij de bot ook de moeilijkheid en de doelscore. In het ontwerp staat nog "Tegen een vriend"; die modus lieten we vallen (zie Uitbreiding).
-- **Singleplayer**: je bord met je score en je beste score, en een knop om een zet ongedaan te maken.
-- **Tegen de bot**: jouw bord links en dat van de bot rechts. In het midden zie je wie aan de beurt is en hoe ver elk al staat tegenover de doelscore. Oranje ben jij, blauw is de bot.
-- **Einde van de ronde**: wie gewonnen heeft, met de scores van beide spelers.
+- **Startscherm**: je kiest Singleplayer of Tegen de bot. Bij de bot kies je ook de moeilijkheid en de doelscore. In het ontwerp staat nog "Tegen een vriend". Die modus lieten we vallen (zie Uitbreiding).
+- **Singleplayer**: je bord met je score en je beste score. Met een knop maak je een zet ongedaan.
+- **Tegen de bot**: jouw bord staat links en dat van de bot rechts. In het midden zie je wie aan de beurt is en hoe ver iedereen staat. Oranje ben jij, blauw is de bot.
+- **Einde van de ronde**: wie gewonnen heeft en de scores van beide spelers.
 
-De interface toont alleen wat er gebeurt. Ze beslist zelf niets over het spel: elke zet gaat naar de spelregels in `game.py`, zodat de speler en de AI precies dezelfde regels volgen.
+De interface toont alleen wat er gebeurt. Ze beslist zelf niets. Elke zet gaat naar de spelregels in `game.py`. Zo volgen de speler en de AI precies dezelfde regels.
 
 ### De AI (`Algoritme/ai.py`)
 
 [BrentVileyn]
 
-Als de bot aan de beurt is, probeert hij elke mogelijke zet uit in de zoekboom en berekent hij hoeveel die gemiddeld oplevert. Hij kiest de zet met de hoogste waarde. Hij onthoudt ook waarom hij die zet koos: welke waarde elke richting kreeg, hoe diep hij zocht en hoe lang dat duurde. Die informatie gebruik ik in het AI-paneel.
+Als de bot aan de beurt is, probeert hij elke mogelijke zet uit in de zoekboom. Hij berekent hoeveel elke zet gemiddeld oplevert en kiest de zet met de hoogste waarde. Hij onthoudt ook waarom hij die zet koos: welke waarde elke richting kreeg, hoe diep hij zocht en hoe lang dat duurde. Die informatie gebruik ik in het AI-paneel.
 
 De drie moeilijkheden komen uit dezelfde code. Het enige verschil is hoe ver de bot vooruitkijkt en hoe vaak hij bewust een fout maakt:
 
@@ -214,7 +214,7 @@ De drie moeilijkheden komen uit dezelfde code. Het enige verschil is hoe ver de 
 | Middelmatig | Expectimax, 1 tegel vooruit | 5% |
 | Moeilijk | Expectimax, 2 tot 3 tegels vooruit | 0% |
 
-Python is niet zo snel, dus in het begin was de zoekboom te traag om vlot tegen te spelen. Ik heb dat opgelost door het bord intern in een compactere vorm op te slaan, berekeningen die al gedaan zijn te onthouden, takken die bijna nooit voorkomen over te slaan, en alleen dieper te zoeken als dat binnen een halve seconde lukt.
+Python is niet zo snel. In het begin was de zoekboom daardoor te traag om vlot tegen te spelen. Ik heb dat op vier manieren opgelost. Het bord wordt intern compacter opgeslagen. Berekeningen die al gedaan zijn, worden onthouden. Takken die bijna nooit voorkomen, worden overgeslagen. En de bot zoekt alleen dieper als dat binnen een halve seconde lukt.
 
 Alle AI-spelers erven van dezelfde basisklasse en gebruiken dezelfde heuristiek. Daardoor kon ik de andere algoritmes eerlijk vergelijken met Expectimax.
 
@@ -231,23 +231,23 @@ Alle AI-spelers erven van dezelfde basisklasse en gebruiken dezelfde heuristiek.
 | `Algoritme/train.py` | laat de AI de gewichten van de heuristiek leren |
 | `Algoritme/grafieken.py` | maakt de grafieken |
 
-**Leert de AI iets?** Expectimax zelf leert niet. Het denkt bij elke zet opnieuw na, zoals een schaakcomputer. Wat wel geleerd kan worden, zijn de gewichten in de heuristiek, dus hoe zwaar elk van de vier kenmerken doorweegt. Daarvoor heb ik een evolutiestrategie gebruikt (Beyer & Schwefel, 2002). De AI past de gewichten telkens een beetje willekeurig aan, speelt daarmee 32 spellen, en houdt de nieuwe gewichten alleen als hij beter scoort. Ik liet hem beginnen met gewichten die allemaal gelijk waren. Tijdens het leren keek hij niet vooruit, zodat zijn score volledig van de heuristiek afhing.
+**Leert de AI iets?** Expectimax zelf leert niet. Het denkt bij elke zet opnieuw na, zoals een schaakcomputer. Wat wel geleerd kan worden, zijn de gewichten in de heuristiek. Die bepalen hoe zwaar elk van de vier kenmerken doorweegt. Daarvoor heb ik een evolutiestrategie gebruikt (Beyer & Schwefel, 2002). De AI past de gewichten telkens een beetje willekeurig aan en speelt daarmee 32 spellen. Scoort hij beter, dan houdt hij de nieuwe gewichten. Ik liet hem beginnen met gewichten die allemaal gelijk waren. Tijdens het leren keek hij niet vooruit. Zo hing zijn score volledig af van de heuristiek.
 
 ![Leercurve](Algoritme/resultaten/leercurve.png)
 
-Om te controleren of hij echt iets geleerd had en niet gewoon die 32 spellen vanbuiten kende, heb ik hem daarna 64 nieuwe spellen laten spelen. Met de startgewichten haalde hij gemiddeld 3 043 punten, met de geleerde gewichten 15 687. Dat is zelfs beter dan de gewichten die ik overgenomen had (5 176).
+Daarna heb ik gecontroleerd of hij echt iets geleerd had en niet gewoon die 32 spellen vanbuiten kende. Ik liet hem 64 nieuwe spellen spelen. Met de startgewichten haalde hij gemiddeld 3 043 punten en met de geleerde gewichten 15 687. Dat is zelfs beter dan de gewichten die ik overgenomen had (5 176).
 
 ![Test op nieuwe spellen](Algoritme/resultaten/leren_test.png)
 
-In het echte spel, waar de bot wel vooruitkijkt, maakte het daarentegen bijna geen verschil: 40 703 punten met de geleerde gewichten tegenover 41 516 met de overgenomen. Het vooruitkijken vangt zwakkere gewichten blijkbaar zelf op. Daarom heb ik in het spel de overgenomen gewichten laten staan. De kracht van onze AI zit dus vooral in het vooruitkijken, niet in het leren.
+In het echte spel kijkt de bot wel vooruit. Daar maakte het bijna geen verschil: 40 703 punten met de geleerde gewichten en 41 516 met de overgenomen. Het vooruitkijken vangt zwakkere gewichten blijkbaar zelf op. Daarom heb ik in het spel de overgenomen gewichten laten staan. De kracht van onze AI zit dus vooral in het vooruitkijken en niet in het leren.
 
-**AI-paneel.** Om te tonen hoe de bot nadenkt, heb ik een apart paneel gemaakt (`/admin`). Terwijl je tegen de bot speelt, zie je daar live welke waarde elke richting kreeg, welke zet hij koos en hoe de heuristiek tot haar oordeel komt. Die heuristiek teken ik als één neuron: de vier kenmerken gaan er met hun gewicht in, en eruit komt de waarde van het bord. Er staan ook grafieken bij van de rekentijd en de waarde van het bord per zet.
+**AI-paneel.** Om te tonen hoe de bot nadenkt, heb ik een apart paneel gemaakt (`/admin`). Terwijl je tegen de bot speelt, zie je daar live welke waarde elke richting kreeg en welke zet hij koos. Je ziet ook hoe de heuristiek tot haar oordeel komt. Die heuristiek teken ik als één neuron. De vier kenmerken gaan er met hun gewicht in en eruit komt de waarde van het bord. Er staan ook grafieken bij van de rekentijd en de waarde van het bord per zet.
 
 ### Meetresultaten
 
 [LarsYsebaert]
 
-**Werkwijze.** Elke speler speelde 20 volledige spellen met de spelregels uit `game.py` en de AI uit `Algoritme/ai.py` (via `make_ai`). We telden in hoeveel spellen hij minstens 256, 512, 1024 en 2048 haalde, en wat zijn gemiddelde eindscore was. Om te zien of de AI echt iets bijdraagt, vergeleken we ook met twee basislijnen: een speler die willekeurig schuift en Greedy zonder fouten.
+**Werkwijze.** Elke speler speelde 20 volledige spellen met de spelregels uit `game.py` en de AI uit `Algoritme/ai.py`. Een spel liep altijd door tot er geen zet meer mogelijk was. Er was dus geen limiet op het aantal zetten. Per speler telden we in hoeveel spellen hij minstens 256, 512, 1024 en 2048 haalde. We noteerden ook de gemiddelde eindscore. Om te zien of de AI echt iets bijdraagt, vergeleken we met twee basislijnen: iemand die willekeurig schuift en Greedy zonder fouten.
 
 | Speler | 256 | 512 | 1024 | 2048 | Gem. score |
 |---|---|---|---|---|---|
@@ -259,29 +259,31 @@ In het echte spel, waar de bot wel vooruitkijkt, maakte het daarentegen bijna ge
 
 ![Meetresultaten](meetresultaten.png)
 
-**Wat tonen de cijfers?** Willekeurig schuiven en Greedy halen nooit 512. Zodra de AI met Expectimax vooruitkijkt en rekening houdt met de willekeurige tegel, gaat het veel beter: op 1 zet haalt hij 512 in 65% van de spellen, op 2 tot 3 zetten haalt hij in alle 20 spellen 2048. Expectimax leert niet uit voorbeelden, maar het bewijs dat het werkt voor ons probleem is dat de resultaten stijgen met de zoekdiepte en ver boven de basislijnen liggen. Een zet op Moeilijk duurde in onze meting gemiddeld zo'n 30 ms.
+**Wat tonen de cijfers?** Willekeurig schuiven en Greedy halen nooit 512. Zodra de AI vooruitkijkt en het toeval meerekent, gaat het veel beter. Op 1 zet diep haalt hij 512 in 65% van de spellen. Op 2 tot 3 zetten diep haalt hij in alle 20 spellen 2048. Hoe verder de AI vooruitkijkt, hoe beter hij speelt. En alle niveaus met Expectimax liggen ver boven de basislijnen. Dat toont dat het algoritme werkt voor ons probleem. Een zet op Moeilijk duurde in onze meting gemiddeld zo'n 30 ms.
+
+De scores liggen hoger dan in de vergelijking van Brent bij de analyse. Dat komt doordat de twee metingen anders opgezet zijn. Wij speelden elk spel tot het einde en meten de niveaus zoals ze in het spel zitten.
 
 ### Testen
 
 [OceanDekeyser]
 
-- `python main.py terminal`: test enkel de spelregels, zonder website of AI. Je ziet na elke zet het bord en de score, en op het einde "Game over!" als er geen zetten meer zijn.
-- `python main.py`: test alles samen in de browser: singleplayer (met zet ongedaan maken) en tegen de bot op de drie moeilijkheden.
+- `python main.py terminal`: test enkel de spelregels, zonder website of AI. Na elke zet zie je het bord en de score. Op het einde verschijnt "Game over!" als er geen zetten meer zijn.
+- `python main.py`: test alles samen in de browser. Je test singleplayer (met zet ongedaan maken) en tegen de bot op de drie moeilijkheden.
 
 ## 5. Uitbreiding
 
 [LarsYsebaert]
 
-- **De heuristiek laten leren.** De gewichten in de heuristiek (lege vakken, samensmelten, netjes oplopen) zijn met de hand gekozen. Een volgende stap is ze automatisch af te stellen door de AI duizenden spellen te laten spelen en telkens de beste gewichten te houden. Dan leert de AI wel echt iets bij.
-- **Multiplayer voor 2 spelers.** We hadden een modus "Tegen een vriend" gemaakt, waarin twee spelers elk op hun eigen toestel tegen elkaar spelen. Dat werkt alleen als beide toestellen op hetzelfde wifi zitten, en het wifi van VIVES blokkeert die verbinding. Omdat het ook geen deel was van de opdracht (het heeft niets met de AI te maken), lieten we het vallen.
-- **Animaties.** De tegels springen nu meteen naar hun nieuwe plaats. Ze zichtbaar laten schuiven en samensmelten maakt het spel aangenamer om te volgen, vooral als je kijkt hoe de bot speelt.
+- **Multiplayer voor 2 spelers.** We hadden een modus "Tegen een vriend" gemaakt. Twee spelers speelden daarin elk op hun eigen toestel tegen elkaar. Dat werkt alleen als beide toestellen op hetzelfde wifi zitten, en het wifi van VIVES blokkeert die verbinding. Het hoorde ook niet bij de opdracht, want het heeft niets met de AI te maken. Daarom lieten we het vallen.
+- **Animaties.** De tegels springen nu meteen naar hun nieuwe plaats. Als ze zichtbaar schuiven en samensmelten, is het spel veel aangenamer om te volgen. Vooral als je kijkt hoe de bot speelt.
+- **Sneller rekenen.** Python is traag. Daardoor kan de bot maar 2 tot 3 zetten vooruitkijken. In een snellere taal zoals C kan hij dieper zoeken en wordt hij nog sterker.
 - **Grotere meting.** We maten 20 spellen per speler. Met meer spellen worden de percentages nauwkeuriger, vooral bij Middelmatig.
 
 ## 6. Conclusie
 
 [BrentVileyn]
 
-Ons hoofddoel was een AI die zelf 2048 speelt en daarbij zo hoog mogelijk scoort. Dat is gelukt. Op Moeilijk haalde de AI in alle 20 gemeten spellen de 2048-tegel, met een gemiddelde score van 123 772. Ter vergelijking: iemand die willekeurig schuift, haalt gemiddeld 1 017 punten, en Greedy 1 701.
+Ons hoofddoel was een AI die zelf 2048 speelt en zo hoog mogelijk scoort. Dat is gelukt. Op Moeilijk haalde de AI in alle 20 gemeten spellen de 2048-tegel, met een gemiddelde score van 123 772. Ter vergelijking: iemand die willekeurig schuift, haalt gemiddeld 1 017 punten en Greedy 1 701.
 
 Ook de subdoelstellingen zijn gehaald:
 
@@ -293,27 +295,27 @@ Ook de subdoelstellingen zijn gehaald:
 | 4. Alles starten met `python main.py` | werkt | ja |
 | 5. Meten met cijfers en grafieken | meetresultaten per niveau, een vergelijking van algoritmes en een leercurve | ja |
 
-Expectimax bleek een goede keuze voor dit probleem. Het deed het beter dan de andere algoritmes die we getest hebben, het werd sterker naarmate het verder vooruitkeek, en je kan altijd nagaan waarom het een bepaalde zet koos. Er zijn wel twee beperkingen. Het leren van de gewichten werkt, maar het helpt nauwelijks zodra de bot vooruitkijkt. En omdat Python vrij traag is, kan de bot maar een paar stappen ver kijken.
+Expectimax bleek een goede keuze voor dit probleem. Het deed het beter dan de andere algoritmes die we getest hebben. Het werd sterker naarmate het verder vooruitkeek. En je kan altijd nagaan waarom het een bepaalde zet koos. Er zijn wel twee beperkingen. Het leren van de gewichten werkt, maar het helpt nauwelijks zodra de bot vooruitkijkt. En omdat Python vrij traag is, kan de bot maar een paar stappen ver kijken.
 
 ### Persoonlijk besluit en reflectie
 
 [LarsYsebaert]
 
-**Besluit**: mijn doel was een interface waarin je het spel ziet, zelf kan spelen en tegen de AI kan spelen. Ik heb alle schermen ontworpen en een eerste versie in tkinter gebouwd, en de website volgt dat ontwerp. Met de metingen toonde ik aan dat de AI van Brent werkt: op Moeilijk haalt hij in elk spel 2048.
+**Besluit**: mijn doel was een interface waarin je het spel ziet, zelf kan spelen en tegen de AI kan spelen. Ik heb alle schermen ontworpen en een eerste versie in tkinter gebouwd. De website volgt dat ontwerp. Met de metingen toonde ik aan dat de AI van Brent werkt: op Moeilijk haalt hij in elk spel 2048.
 
-**Reflectie**: ik heb geleerd de interface los te houden van de spelregels, zodat ze alleen toont en niets beslist. Daardoor kon ik werken zonder te wachten op de AI. Ik bouwde in kleine stappen, scherm per scherm, met een commit per stap. Een volgende keer test ik vroeger samen met de AI, zodat we sneller zien of alles goed samenwerkt.
+**Reflectie**: ik heb geleerd de interface los te houden van de spelregels. Ze toont alleen en beslist niets. Daardoor kon ik werken zonder te wachten op de AI. Ik bouwde in kleine stappen, scherm per scherm, met een commit per stap. Een volgende keer test ik vroeger samen met de AI. Dan zien we sneller of alles goed samenwerkt.
 
 [OceanDekeyser]
 
-**Besluit**: mijn doel was de spelregels van 2048 correct te programmeren en alle delen aan elkaar te koppelen tot één programma. Dat is gelukt: `game.py` bevat alle regels, en met `python main.py` start de website, waarin je zelf kan spelen of tegen de AI van Brent. Omdat de AI en de interface dezelfde spelregels gebruiken, speelt de bot volgens exact dezelfde regels als de speler.
+**Besluit**: mijn doel was de spelregels van 2048 correct te programmeren en alle delen aan elkaar te koppelen tot één programma. Dat is gelukt. `game.py` bevat alle regels en met `python main.py` start de website. Daar kan je zelf spelen of tegen de AI van Brent. De AI en de interface gebruiken dezelfde spelregels. Zo speelt de bot volgens exact dezelfde regels als de speler.
 
-**Reflectie**: ik heb geleerd hoe belangrijk het is om eerst een duidelijke basis te leggen. Doordat `game.py` al vroeg klaar was, konden Brent en Lars meteen verder op dezelfde functies. Het lastigste was het koppelen van de delen, omdat de code van de anderen in een andere structuur zat en ik die stap voor stap in de repo moest inpassen. Ik heb ook geleerd om in kleine stappen te werken en vaak te testen, zodat een fout snel opvalt. Een volgende keer zou ik op voorhand beter afspreken hoe de bestanden en functies heten, zodat het samenvoegen vlotter gaat.
+**Reflectie**: ik heb geleerd hoe belangrijk het is om eerst een duidelijke basis te leggen. Omdat `game.py` al vroeg klaar was, konden Brent en Lars meteen verder op dezelfde functies. Het lastigste was het koppelen van de delen. De code van de anderen zat in een andere structuur en ik moest die stap voor stap in de repo inpassen. Ik heb ook geleerd om in kleine stappen te werken en vaak te testen. Dan valt een fout snel op. Een volgende keer spreek ik op voorhand beter af hoe de bestanden en functies heten. Dan gaat het samenvoegen vlotter.
 
 [BrentVileyn]
 
-**Besluit**: mijn doel was een algoritme dat zelf de beste zet kiest, met verschillende moeilijkheden. Dat is gelukt: Expectimax haalt op Moeilijk in elk spel 2048, en de drie niveaus liggen duidelijk uit elkaar. Ik heb ook aangetoond dat het de juiste keuze was, door de alternatieven echt te programmeren en op dezelfde spellen te laten spelen.
+**Besluit**: mijn doel was een algoritme dat zelf de beste zet kiest, met verschillende moeilijkheden. Dat is gelukt. Expectimax haalt op Moeilijk in elk spel 2048 en de drie niveaus liggen duidelijk uit elkaar. Ik heb ook aangetoond dat het de juiste keuze was. Ik heb de alternatieven echt geprogrammeerd en op dezelfde spellen laten spelen.
 
-**Reflectie**: ik heb vooral geleerd dat je beter meet dan aanneemt. Ik dacht dat Minimax slecht zou spelen, maar met een goede heuristiek haalde het toch in 70% van de spellen 2048. Het verschil met Expectimax zie je pas als je kijkt hoe lang het overleeft. Ik heb de andere algoritmes pas later in het project echt gebouwd en met elkaar vergeleken. Een volgende keer doe ik dat van in het begin, zodat de keuze van het algoritme meteen goed is. Bij het leren van de gewichten leerde ik ook dat een test kan mislukken door de opzet: op diepte 1 zat de score aan een plafond, en pas op diepte 0 zag je echt een leercurve.
+**Reflectie**: ik heb vooral geleerd dat je beter meet dan aanneemt. Ik dacht dat Minimax slecht zou spelen. Met een goede heuristiek haalde het toch in 70% van de spellen 2048. Het verschil met Expectimax zie je pas als je kijkt hoe lang het overleeft. Ik heb de andere algoritmes pas laat in het project echt gebouwd en vergeleken. Een volgende keer doe ik dat van in het begin, zodat de keuze van het algoritme meteen goed is. Bij het leren van de gewichten leerde ik ook dat een test kan mislukken door de opzet. Op diepte 1 zat de score aan een plafond. Pas op diepte 0 zag je echt een leercurve.
 
 ## 7. Bibliografie
 
@@ -324,10 +326,7 @@ Expectimax bleek een goede keuze voor dit probleem. Het deed het beter dan de an
 
 [BrentVileyn]
 
-
 - nneonneo. (2014). *2048-ai* [Broncode]. GitHub. https://github.com/nneonneo/2048-ai
-
-
 
 [OceanDekeyser]
 
