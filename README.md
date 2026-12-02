@@ -143,10 +143,15 @@ Het project bestaat uit drie delen. Ze hangen aan elkaar via `main.py` en `app.p
 |---|---|---|
 | `main.py` | Startpunt: start de website, of het spel in de terminal | `play()` |
 | `game.py` | Spelregels | `new_board`, `add_tile`, `merge_row`, `move_left`, `reverse`, `transpose`, `move`, `valid_moves`, `game_over`, `print_board` |
-| `app.py` | Webserver: koppelt de website aan de spelregels en de AI | klassen `Player`, `Match`, `Handler`, `Server`; functies `api_start`, `api_move`, `api_bot`, `api_undo`, `main` |
-| `Algoritme/ai.py` | De AI met drie moeilijkheden | klassen `AIPlayer`, `GreedyAI`, `ExpectimaxAI`; functies `evaluate`, `make_ai` |
+| `app.py` | Webserver: koppelt de website aan de spelregels en de AI | klassen `Player`, `Match`, `Handler`, `Server`; functies `api_start`, `api_move`, `api_bot`, `api_undo`, `api_admin`, `main` |
+| `Algoritme/ai.py` | De AI: Expectimax, de drie moeilijkheden en de geteste alternatieven | klassen `Heuristic`, `AIPlayer`, `GreedyAI`, `ExpectimaxAI`, `RandomAI`, `MonteCarloAI`, `MinimaxAI`; functies `evaluate`, `make_ai` |
+| `Algoritme/experiments.py` | Vergelijkt de algoritmes op dezelfde spellen | `play_game`, `summarize`, `main` |
+| `Algoritme/train.py` | Laat de AI de gewichten van de heuristiek leren | `play`, `evaluate`, `test_summary`, `main` |
+| `Algoritme/grafieken.py` | Maakt de grafieken in `Algoritme/resultaten/` | `comparison`, `training` |
+| `Algoritme/benchmark.py` | Meet de drie moeilijkheden | `play`, `main` |
 | `meet_en_vul.py` | Meetscript: laat elk niveau een aantal spellen spelen en telt de gehaalde tegels en de score | `nieuw_bord`, `doe_zet`, `maak_speler`, `kies_zet`, `speel_spel`, `meet`, `vul_dia` |
 | `Web/` | De website | `index.html`, `style.css`, `app.js` |
+| `Web/admin.html`, `admin.css`, `admin.js` | Het AI-paneel op `/admin`: toont live hoe de bot beslist | `poll`, `renderTree`, `renderNeuron`, `renderCharts`, `renderLog` |
 | `interface_layout/` | Het ontwerp van de schermen | |
 | `interface/` | Eerste versie van de interface in tkinter (wordt niet gebruikt door `main.py`) | |
 
