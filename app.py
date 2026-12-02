@@ -26,16 +26,22 @@ from Algoritme.ai import make_ai
 from game import DIRECTIONS, add_tile, game_over, move, new_board, valid_moves
 
 WEB = Path(__file__).parent / "Web"
+RESULTS = Path(__file__).parent / "Algoritme" / "resultaten"  # grafieken voor het AI-paneel
 STATIC = {  # bestanden die de browser mag opvragen
     "index.html": "text/html; charset=utf-8",
     "style.css": "text/css; charset=utf-8",
     "app.js": "text/javascript; charset=utf-8",
+    "admin.html": "text/html; charset=utf-8",
+    "admin.css": "text/css; charset=utf-8",
+    "admin.js": "text/javascript; charset=utf-8",
 }
+LOG_SIZE = 400  # zoveel botbeslissingen onthouden per spel (voor het AI-paneel)
 DIFFICULTY = {"easy": "Makkelijk", "middel": "Middelmatig", "hard": "Moeilijk"}
 TARGETS = (1000, 2500, 5000)
 
 lock = threading.Lock()  # de server beantwoordt verzoeken in meerdere threads
 games = {}  # spel-id -> spel (singleplayer of tegen de bot)
+latest_bot_game = None  # id van het laatste spel tegen de bot (voor het AI-paneel)
 
 
 class ApiError(Exception):
@@ -164,14 +170,17 @@ def api_start(data):
             raise ApiError("Onbekende moeilijkheid.")
         ai, delay = make_ai(DIFFICULTY[diff])
         game = {"kind": "bot", "match": Match(_target(data)), "ai": ai,
-                "delay": delay, "diff": diff}
+                "delay": delay, "diff": diff, "log": []}
     else:
         raise ApiError("Onbekende modus.")
     game_id = secrets.token_hex(8)
+    global latest_bot_game
     with lock:
         if len(games) > 200:  # oude spellen opruimen
             games.pop(next(iter(games)))
         games[game_id] = game
+        if game["kind"] == "bot":
+            latest_bot_game = game_id
         return {"id": game_id, **_game_state(game)}
 
 
@@ -197,11 +206,40 @@ def api_bot(data):
             return _game_state(game)
         board = copy.deepcopy(match.players[1].board)
     # nadenken buiten de lock: andere verzoeken moeten niet wachten op de AI
-    direction = game["ai"].choose_move(board)
+    ai = game["ai"]
+    direction = ai.choose_move(board)
+    info = ai.last_info
     with lock:
         if direction and match.turn == 1 and match.players[1].board == board:
             match.play(1, direction)
+            # voor het AI-paneel: wat zag de bot en waarom koos hij deze zet?
+            game["log"].append({"nr": len(game["log"]) + 1, "board": board, "info": info,
+                                "heuristic": ai.h.explain(board)["total"],
+                                "score": match.players[1].score})
+            del game["log"][:-LOG_SIZE]
         return _game_state(game)
+
+
+def api_admin(data):
+    """AI-paneel: hoe denkt de bot in het laatste spel tegen de bot?"""
+    with lock:
+        game = games.get(latest_bot_game)
+        if game is None:
+            return {"active": False}
+        match, ai = game["match"], game["ai"]
+        bot = match.players[1]
+        return {
+            "active": True, "id": latest_bot_game, "diff": game["diff"],
+            "level": DIFFICULTY[game["diff"]], "algorithm": type(ai).__name__,
+            "mistake_rate": ai.mistake_rate,
+            "search_depth": getattr(ai, "depth", None),
+            "adaptive": getattr(ai, "adaptive", False),
+            "bot": bot.view(), "you_score": match.players[0].score,
+            "target": match.target, "winner": match.view(1)["winner"],
+            "turn": "bot" if match.turn == 1 else "you",
+            "explain": ai.h.explain(bot.board),
+            "log": game["log"][-int(data.get("limit", 120)):],
+        }
 
 
 def api_undo(data):
@@ -218,6 +256,7 @@ ACTIONS = {
     "/api/move": api_move,
     "/api/bot": api_bot,
     "/api/undo": api_undo,
+    "/api/admin": api_admin,
 }
 
 
@@ -239,6 +278,16 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = urlparse(self.path).path
+        # grafieken uit Algoritme/resultaten/ (alleen .png, geen submappen)
+        if path.startswith("/resultaten/") and path.endswith(".png") and path.count("/") == 2:
+            file = RESULTS / path.split("/")[-1]
+            if file.is_file():
+                self._send(200, file.read_bytes(), "image/png")
+            else:
+                self._send(404, b"Niet gevonden", "text/plain; charset=utf-8")
+            return
+        if path == "/admin":
+            path = "/admin.html"
         name = "index.html" if path == "/" else path.lstrip("/")
         if name not in STATIC:
             self._send(404, b"Niet gevonden", "text/plain; charset=utf-8")
