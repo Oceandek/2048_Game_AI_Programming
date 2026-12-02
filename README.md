@@ -326,4 +326,10 @@ Expectimax bleek een goede keuze voor dit probleem. Het deed het beter dan de an
 
 
 
-*Ocean: voeg hier je eigen bronnen toe. Op de bronnendia staan ook nog aj-r (2014), Python Software Foundation (z.d.) en Xiao (2014).*
+[OceanDekeyser]
+
+- Cirulli, G. (2014). *2048* [Broncode]. GitHub. https://github.com/gabrielecirulli/2048
+- Python Software Foundation. (z.d.-a). *http.server: HTTP servers*. Python 3 documentation. Geraadpleegd op 17 november 2026, van https://docs.python.org/3/library/http.server.html
+- Python Software Foundation. (z.d.-b). *json: JSON encoder and decoder*. Python 3 documentation. Geraadpleegd op 17 november 2026, van https://docs.python.org/3/library/json.html
+- Python Software Foundation. (z.d.-c). *random: Generate pseudo-random numbers*. Python 3 documentation. Geraadpleegd op 17 november 2026, van https://docs.python.org/3/library/random.html
+- Python Software Foundation. (z.d.-d). *threading: Thread-based parallelism*. Python 3 documentation. Geraadpleegd op 17 november 2026, van https://docs.python.org/3/library/threading.html
