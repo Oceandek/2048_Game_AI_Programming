@@ -1,34 +1,24 @@
-"""
-grafieken.py - maakt de grafieken uit de resultaten van experiments.py en train.py.
-
-Gebruik:
-    python grafieken.py
-
-Leest  resultaten/vergelijking.json en resultaten/training.json
-Maakt  resultaten/vergelijking_score.png, vergelijking_tegels.png,
-       leercurve.png en leren_test.png
-
-Nodig: matplotlib (pip install matplotlib). Alleen voor de grafieken;
-het spel zelf heeft geen extra packages nodig.
-"""
+# Maakt de grafieken uit de resultaten van experiments.py en train.py (nodig: matplotlib).
+# Starten: python grafieken.py  (draai eerst experiments.py en train.py)
 import json
 from pathlib import Path
 
 import matplotlib
 
-matplotlib.use("Agg")  # geen venster openen, alleen bestanden maken
+matplotlib.use("Agg")  # geen venster openen, alleen de afbeeldingen opslaan
 import matplotlib.pyplot as plt  # noqa: E402
 
-OUT = Path(__file__).parent / "resultaten"
+OUT = Path(__file__).parent / "resultaten"  # map met de json-bestanden, en waar de afbeeldingen komen
 ORANGE = "#e08a00"          # gekozen algoritme / geleerd
 GREY = "#b9bdc6"            # de rest
-INK = "#1f2329"
-MUTED = "#6b7280"
+INK = "#1f2329"             # kleur voor gewone tekst
+MUTED = "#6b7280"           # grijze kleur voor minder belangrijke tekst
 SHADES = ["#fcd9a0", "#f5a524", "#b45309"]  # 512 -> 1024 -> 2048 (licht -> donker)
-CHOSEN = "Expectimax (diepte 2-3)"
+CHOSEN = "Expectimax (diepte 2-3)"  # ons algoritme, dat in het oranje komt
 
 
 def style(ax, grid_axis="x"):
+    # Zelfde rustige stijl voor elke grafiek: geen kader boven en rechts, lichte rasterlijnen.
     for side in ("top", "right"):
         ax.spines[side].set_visible(False)
     for side in ("left", "bottom"):
@@ -51,21 +41,23 @@ def save(fig, name):
 
 
 def comparison():
-    file = OUT / "vergelijking.json"
+    file = OUT / "vergelijking.json"  # de resultaten van experiments.py
     if not file.exists():
         print("overgeslagen: draai eerst python experiments.py")
         return
-    data = json.loads(file.read_text(encoding="utf-8"))
-    s = data["summary"]
+    data = json.loads(file.read_text(encoding="utf-8"))  # de ingelezen resultaten
+    s = data["summary"]  # de samenvatting per algoritme
     names = list(s)[::-1]  # beste onderaan in de lijst = bovenaan in de grafiek
+    # sub = de ondertitel: hoe er gemeten is
     sub = f"{data['n_games']} spellen per algoritme, zelfde seeds, max {data['max_moves']} zetten"
 
     # 1. gemiddelde score
-    fig, ax = plt.subplots(figsize=(8.5, 4.6))
-    scores = [s[n]["avg_score"] for n in names]
-    bars = ax.barh(names, scores, height=0.62, color=[ORANGE if n == CHOSEN else GREY for n in names],
+    fig, ax = plt.subplots(figsize=(8.5, 4.6))  # fig = de hele afbeelding, ax = de grafiek erin
+    scores = [s[n]["avg_score"] for n in names]  # gemiddelde score van elk algoritme
+    bars = ax.barh(  # de balken, ons algoritme in het oranje
+        names, scores, height=0.62, color=[ORANGE if n == CHOSEN else GREY for n in names],
                    edgecolor="white", linewidth=2)
-    for bar, v in zip(bars, scores):
+    for bar, v in zip(bars, scores):  # de score naast elke balk schrijven
         ax.text(bar.get_width() + max(scores) * 0.01, bar.get_y() + bar.get_height() / 2,
                 f"{v:,.0f}".replace(",", " "), va="center", fontsize=10, color=INK)
     ax.set_xlim(0, max(scores) * 1.13)
@@ -76,10 +68,11 @@ def comparison():
 
     # 2. % spellen dat een tegel haalt
     fig, ax = plt.subplots(figsize=(8.5, 5.2))
-    h = 0.26
+    h = 0.26  # dikte van één balkje
     for i, (m, color) in enumerate(zip(("512", "1024", "2048"), SHADES)):
-        vals = [s[n]["pct_reached"][m] for n in names]
-        ys = [y + (1 - i) * h for y in range(len(names))]
+        # per tegel een rij balkjes, een beetje verschoven zodat ze naast elkaar staan
+        vals = [s[n]["pct_reached"][m] for n in names]  # % spellen dat deze tegel haalt, per algoritme
+        ys = [y + (1 - i) * h for y in range(len(names))]  # hoogte van elk balkje
         ax.barh(ys, vals, height=h, color=color, edgecolor="white", linewidth=1.5, label=f"tegel {m}")
         for y, v in zip(ys, vals):
             if v > 0:
@@ -98,18 +91,19 @@ def comparison():
 
 
 def training():
-    file = OUT / "training.json"
+    file = OUT / "training.json"  # de resultaten van train.py
     if not file.exists():
         print("overgeslagen: draai eerst python train.py")
         return
     data = json.loads(file.read_text(encoding="utf-8"))
-    hist = data["history"]
+    hist = data["history"]  # wat er bij elke leerstap gebeurde
 
     # 3. leercurve
     fig, ax = plt.subplots(figsize=(8.5, 4.6))
-    xs = [h["iteration"] for h in hist]
+    xs = [h["iteration"] for h in hist]  # de nummers van de leerstappen
+    # grijze bolletjes = elke geprobeerde set gewichten, oranje lijn = de beste tot dan toe
     ax.scatter(xs, [h["fitness"] for h in hist], s=22, color=GREY, zorder=2, label="geprobeerde gewichten")
-    acc = [h for h in hist if h["accepted"]]
+    acc = [h for h in hist if h["accepted"]]  # de leerstappen waarbij de gewichten beter waren
     ax.scatter([h["iteration"] for h in acc], [h["fitness"] for h in acc], s=40, color=ORANGE,
                edgecolor="white", linewidth=1.5, zorder=4, label="overgenomen (beter)")
     ax.step(xs, [h["best_fitness"] for h in hist], where="post", color=ORANGE, linewidth=2,
@@ -119,23 +113,24 @@ def training():
     ax.set_ylim(bottom=0)
     style(ax, "y")
     ax.legend(loc="lower right", frameon=False, fontsize=10)
-    first, last = hist[0]["best_fitness"], hist[-1]["best_fitness"]
-    num = lambda v: f"{v:,.0f}".replace(",", " ")  # noqa: E731  3 412 i.p.v. 3,412
+    first, last = hist[0]["best_fitness"], hist[-1]["best_fitness"]  # score aan het begin en op het einde
+    num = lambda v: f"{v:,.0f}".replace(",", " ")  # noqa: E731  schrijft 3 412 in plaats van 3,412
     title(fig, ax, "Leercurve: de AI leert de gewichten van zijn heuristiek",
           f"(1+1)-evolutiestrategie, Expectimax diepte {data['depth']}  ·  "
           f"van {num(first)} naar {num(last)} punten (+{100 * (last - first) / first:.0f}%)")
     save(fig, "leercurve.png")
 
-    # 4. test op nieuwe spellen
-    t = data["test"]
+    # 4. test op nieuwe spellen: start, geleerd en overgenomen naast elkaar
+    t = data["test"]  # de testresultaten op de nieuwe spellen
+    # labels = (sleutel in de json, tekst onder de balk)
     labels = [("start", "Start\n(alles gewicht 1)"), ("geleerd", "Geleerd\n(train.py)"),
               ("handmatig", "Handmatig\n(nneonneo)")]
     fig, ax = plt.subplots(figsize=(8.5, 4.6))
-    vals = [t[k]["avg_score"] for k, _ in labels]
+    vals = [t[k]["avg_score"] for k, _ in labels]  # gemiddelde score van elke set gewichten
     bars = ax.bar([l for _, l in labels], vals, width=0.55,
                   color=[GREY, ORANGE, GREY], edgecolor="white", linewidth=2)
     for bar, (k, _) in zip(bars, labels):
-        pct = t[k]["pct_reached"]
+        pct = t[k]["pct_reached"]  # hoe vaak 512 en 1024 gehaald werden
         ax.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + max(vals) * 0.02,
                 f"{bar.get_height():,.0f}".replace(",", " ") + f"\n512: {pct['512']:.0f}%  ·  1024: {pct['1024']:.0f}%",
                 ha="center", va="bottom", fontsize=9.5, color=INK)

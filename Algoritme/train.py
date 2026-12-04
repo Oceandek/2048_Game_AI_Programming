@@ -1,33 +1,5 @@
-"""
-train.py - de AI leert zelf de gewichten van zijn heuristiek.
-
-Expectimax zelf leert niet: het rekent bij elke zet opnieuw vooruit. Maar hoe
-goed het speelt, hangt af van de heuristiek (lege cellen, samenvoegingen,
-monotonie, grote tegels) en vooral van hoe zwaar elk kenmerk weegt. Die
-gewichten laten we hier LEREN met een (1+1)-evolutiestrategie:
-
-  1. Start met naïeve gewichten: elk kenmerk weegt evenveel (1).
-  2. Maak een kandidaat: verander elk gewicht een beetje (willekeurig).
-  3. Laat de AI met de kandidaat 32 spellen spelen (vaste seeds).
-  4. Hoger gemiddelde dan de huidige beste? Dan neemt de AI die gewichten over.
-  5. Herhaal. Lukt het vaak, dan worden de stappen groter, anders kleiner.
-
-Om eerlijk te meten of de AI echt beter werd (en niet alleen die 8 spellen
-uit het hoofd leerde), testen we op het einde op 64 NIEUWE spellen:
-de startgewichten, de geleerde gewichten en de handmatige gewichten uit
-nneonneo (2014).
-
-Gebruik:
-    python train.py            # 100 leerstappen
-    python train.py 200        # 200 leerstappen
-
-We leren op diepte 0: de AI kijkt alleen naar het bord na zijn eigen zet en
-hangt dus volledig af van de heuristiek. Zo zie je het effect van de gewichten
-het duidelijkst. (Op diepte 1 overleven bijna alle spellen tot de limiet,
-dan zit de score aan een plafond en valt er weinig te leren.)
-
-Resultaat: resultaten/training.json  (grafieken: python grafieken.py)
-"""
+# Laat de AI zelf de gewichten van zijn heuristiek leren (met een evolutiestrategie).
+# Starten: python train.py  (of python train.py 200 voor 200 leerstappen)
 import json
 import math
 import multiprocessing as mp
@@ -42,30 +14,30 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from ai import DEFAULT_WEIGHTS, ExpectimaxAI, Heuristic
 from game import add_tile, move, new_board
 
-OUT = Path(__file__).parent / "resultaten"
-TUNED = ("empty_weight", "merge_weight", "mono_weight", "sum_weight")
-START = {k: 1.0 for k in TUNED}             # naïef: alles weegt even zwaar
-HAND = {k: DEFAULT_WEIGHTS[k] for k in TUNED}  # handmatig (nneonneo)
-TRAIN_SEEDS = list(range(100, 132))          # spellen om van te leren
-TEST_SEEDS = list(range(1000, 1064))         # nieuwe spellen om te testen
-DEPTH = 0                                    # alleen de heuristiek telt (zie uitleg boven)
-MAX_MOVES = 5000
+OUT = Path(__file__).parent / "resultaten"  # map waar training.json komt
+TUNED = ("empty_weight", "merge_weight", "mono_weight", "sum_weight")  # de 4 gewichten die we leren
+START = {k: 1.0 for k in TUNED}                # startgewichten: naïef, alles weegt even zwaar
+HAND = {k: DEFAULT_WEIGHTS[k] for k in TUNED}  # de overgenomen gewichten (nneonneo), om mee te vergelijken
+TRAIN_SEEDS = list(range(100, 132))            # 32 spellen waarop de AI leert
+TEST_SEEDS = list(range(1000, 1064))           # 64 andere spellen om achteraf eerlijk te testen
+DEPTH = 0          # zoekdiepte: 0 = niet vooruitkijken, zodat de score volledig van de gewichten afhangt
+MAX_MOVES = 5000   # maximum aantal zetten per spel
 
 
 def play(task):
-    """Eén spel met bepaalde gewichten. task = (gewichten, seed). Geeft de score."""
-    weights, seed = task
-    ai = ExpectimaxAI(depth=DEPTH, heuristic=Heuristic(weights))
-    rng = random.Random(seed)
-    board = new_board()
+    # Speelt één spel met bepaalde gewichten en geeft de score terug.
+    weights, seed = task  # de gewichten om te testen en de seed (welke tegels er komen)
+    ai = ExpectimaxAI(depth=DEPTH, heuristic=Heuristic(weights))  # de AI met deze gewichten
+    rng = random.Random(seed)  # toevalsgenerator: zelfde seed = elke keer dezelfde tegels
+    board = new_board()        # het speelbord
     add_tile(board, rng)
     add_tile(board, rng)
-    score = moves = 0
+    score = moves = 0  # score = punten tot nu toe, moves = aantal gespeelde zetten
     while moves < MAX_MOVES:
-        direction = ai.choose_move(board)
+        direction = ai.choose_move(board)  # de zet die de AI kiest
         if direction is None:
-            break
-        board, points = move(board, direction)
+            break  # geen zetten meer
+        board, points = move(board, direction)  # het nieuwe bord en de punten van deze zet
         score += points
         moves += 1
         add_tile(board, rng)
@@ -73,12 +45,13 @@ def play(task):
 
 
 def evaluate(pool, weights, seeds):
-    results = pool.map(play, [(weights, s) for s in seeds])
+    # Laat de gewichten alle spellen spelen (verdeeld over de processorkernen) en geeft het gemiddelde.
+    results = pool.map(play, [(weights, s) for s in seeds])  # het resultaat van elk gespeeld spel
     return sum(r["score"] for r in results) / len(results), results
 
 
 def test_summary(results):
-    n = len(results)
+    n = len(results)  # aantal gespeelde testspellen
     return {"avg_score": sum(r["score"] for r in results) / n,
             "pct_reached": {str(m): 100 * sum(r["highest"] >= m for r in results) / n
                             for m in (256, 512, 1024, 2048)},
@@ -86,45 +59,49 @@ def test_summary(results):
 
 
 def main():
-    iterations = int(sys.argv[1]) if len(sys.argv) > 1 else 100
-    rng = random.Random(42)  # vaste seed: het leren is te herhalen
-    sigma = 1.0              # hoe groot de willekeurige veranderingen zijn
-    t0 = time.time()
+    iterations = int(sys.argv[1]) if len(sys.argv) > 1 else 100  # aantal leerstappen
+    rng = random.Random(42)  # toevalsgenerator voor de aanpassingen, vaste seed zodat je het leren kan herhalen
+    sigma = 1.0              # hoe groot de willekeurige aanpassingen zijn
+    t0 = time.time()         # starttijd, om de duur te tonen
 
-    with mp.Pool() as pool:
-        best = dict(START)
-        best_fit, _ = evaluate(pool, best, TRAIN_SEEDS)
+    with mp.Pool() as pool:  # groep processen: de spellen lopen tegelijk op alle kernen
+        best = dict(START)   # de beste gewichten tot nu toe
+        best_fit, _ = evaluate(pool, best, TRAIN_SEEDS)  # de gemiddelde score van die beste gewichten
+        # history = wat er bij elke leerstap gebeurde (voor de leercurve)
         history = [{"iteration": 0, "fitness": best_fit, "best_fitness": best_fit,
                     "accepted": True, "sigma": sigma, "weights": dict(best)}]
         print(f"start: gemiddelde score {best_fit:.0f}")
 
-        for it in range(1, iterations + 1):
-            # gewicht x e^(toeval): blijft positief, kan zowel groeien als krimpen
+        for it in range(1, iterations + 1):  # it = nummer van de leerstap
+            # cand = nieuwe kandidaat: elk gewicht maal e^(toeval), zo blijft het positief en kan het groeien of krimpen
             cand = {k: v * math.exp(rng.gauss(0, sigma)) for k, v in best.items()}
-            fit, _ = evaluate(pool, cand, TRAIN_SEEDS)
-            accepted = fit > best_fit
+            fit, _ = evaluate(pool, cand, TRAIN_SEEDS)  # gemiddelde score van de kandidaat
+            accepted = fit > best_fit  # True als de kandidaat beter speelt, dan houden we hem
             if accepted:
                 best, best_fit = cand, fit
-                sigma = min(2.0, sigma * 1.5)    # 1/5-regel: lukt het, grotere stappen
+                sigma = min(2.0, sigma * 1.5)    # het lukt: grotere stappen proberen
             else:
-                sigma = max(0.05, sigma * 0.95)  # lukt het niet, kleinere stappen
+                sigma = max(0.05, sigma * 0.95)  # het lukt niet: voorzichtiger zoeken
             history.append({"iteration": it, "fitness": fit, "best_fitness": best_fit,
                             "accepted": accepted, "sigma": sigma, "weights": cand})
             print(f"stap {it:>3}: kandidaat {fit:>7.0f}  beste {best_fit:>7.0f}  "
                   f"{'OVERGENOMEN' if accepted else '           '}  ({time.time() - t0:.0f} s)",
                   flush=True)
 
+        # Test op spellen die de AI tijdens het leren nooit gezien heeft,
+        # om te zien of hij echt beter werd en niet alleen die 32 spellen vanbuiten kent.
         print(f"\nTesten op {len(TEST_SEEDS)} nieuwe spellen...")
-        test = {}
+        test = {}  # testresultaten per set gewichten: start, geleerd en handmatig
         for label, weights in (("start", START), ("geleerd", best), ("handmatig", HAND)):
-            _, results = evaluate(pool, weights, TEST_SEEDS)
+            _, results = evaluate(pool, weights, TEST_SEEDS)  # resultaten van alle testspellen
             test[label] = test_summary(results)
             print(f"  {label:<10} gemiddelde score {test[label]['avg_score']:>7.0f}  "
                   f"512 gehaald: {test[label]['pct_reached']['512']:.0f}%  "
                   f"1024 gehaald: {test[label]['pct_reached']['1024']:.0f}%")
 
+    # Alles opslaan, zodat grafieken.py er de leercurve van kan tekenen.
     OUT.mkdir(exist_ok=True)
-    data = {"depth": DEPTH, "max_moves": MAX_MOVES, "train_seeds": TRAIN_SEEDS,
+    data = {"depth": DEPTH, "max_moves": MAX_MOVES, "train_seeds": TRAIN_SEEDS,  # alles wat in het json-bestand komt
             "test_seeds": TEST_SEEDS, "start": START, "learned": best, "hand": HAND,
             "history": history, "test": test}
     (OUT / "training.json").write_text(json.dumps(data, indent=2), encoding="utf-8")
